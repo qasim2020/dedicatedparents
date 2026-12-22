@@ -54,7 +54,8 @@
 			animation: "fade",
 			easing: "swing",
 			controlNav: false,
-			directionNav: true,
+			// Only show prev/next arrows when there is more than one slide
+			directionNav: $('.flexslider .slides > li').length > 1,
 			prevText: '',
 			nextText: '',
 			start: function(slider){
