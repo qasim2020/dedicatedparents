@@ -174,11 +174,15 @@ hbs.registerHelper('cloudinaryTransformation', (url, height, width, crop) => {
         return url;
     }
     // Optional 4th arg selects the crop mode; defaults to lpad for backward compatibility.
-    const mode = (typeof crop === 'string' && crop) ? crop : 'lpad';
-    // dpr_auto + q_auto:good keep images crisp on high-density (retina) displays.
-    let transformation = `w_${width},h_${height},c_${mode},q_auto:good,f_auto,dpr_auto`;
+    // "face" fills the frame and centres it on the person's face.
+    const isFace = crop === 'face';
+    const mode = isFace ? 'fill' : (typeof crop === 'string' && crop) ? crop : 'lpad';
+    // dpr_auto falls back to 1x in most browsers, so request 2x explicitly to stay crisp on
+    // high-density displays. Large banners stay on auto to keep page weight down.
+    const dpr = Number(width) <= 800 ? '2.0' : 'auto';
+    let transformation = `w_${width},h_${height},c_${mode},q_auto:good,f_auto,dpr_${dpr}`;
     if (mode === 'fill' || mode === 'crop' || mode === 'thumb') {
-        transformation += ',g_auto';
+        transformation += isFace ? ',g_face' : ',g_auto';
     }
     return url.replace('/upload/', `/upload/${transformation}/`);
 })
