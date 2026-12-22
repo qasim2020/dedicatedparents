@@ -359,7 +359,9 @@ app.post('/sendMsgToEmail', async (req,res) => {
 app.post('/subscribe', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await subscribe(req,res);
-    if (data.success) {
+    if (data.success && !data.emailSent) {
+        res.status(500).send("We couldn't send your verification email. Please try again later.");
+    } else if (data.success) {
         res.status(200).send("Successfully subscribed!");
     } else {
         res.status(data.status).send(data.error);

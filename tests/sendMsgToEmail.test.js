@@ -1,31 +1,108 @@
+import { jest } from '@jest/globals';
 import request from 'supertest';
+import nodemailer from 'nodemailer';
 import { app } from '../dedicated_parents.js';
+import Themes from '../models/themes.js';
+import Subscribers from '../models/subscribers.js';
+import Newsletters from '../models/newsletters.js';
+import Logs from '../models/logs.js';
+
+// Mail and database calls are mocked: nothing is sent or stored.
+const lean = (value) => ({ lean: async () => value });
+let sendMail;
+let createTransport;
+const originalEnv = { ...process.env };
+
+beforeEach(() => {
+  process.env.CONTACT_EMAIL = 'owner@example.com';
+  process.env.EMAIL_HOST = 'smtp.example.com';
+  process.env.EMAIL_PORT = '465';
+  process.env.EMAIL_SSL = 'false';
+  process.env.EMAIL_USER = 'site@example.com';
+  process.env.EMAIL_PASSWORD = 'test-password';
+  process.env.DOMAIN_URL = 'https://example.com';
+  sendMail = jest.fn().mockResolvedValue({ accepted: ['ok'] });
+  createTransport = jest.spyOn(nodemailer, 'createTransport').mockReturnValue({ sendMail });
+  jest.spyOn(Themes, 'findOne').mockReturnValue(lean(null));
+  jest.spyOn(console, 'error').mockImplementation(() => {});
+  jest.spyOn(console, 'log').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  process.env = { ...originalEnv };
+});
 
 describe('POST /sendMsgToEmail', () => {
+  const form = { firstName: 'Sara', lastName: 'Khan', email: 'sara@example.com', message: 'Hi <b>there</b>' };
 
-  // it('should return 200 when email is sent successfully', async () => {
-  //   const response = await request(app)
-  //     .post('/sendMsgToEmail')
-  //     .send({
-  //       msgText: "Test message",
-  //       toEmail: "qasimali24@gmail.com",
-  //       msgSubject: "Test Subject"
-  //     });
-    
-  //   expect(response.status).toBe(200);
-  //   expect(response.body.success).toBe(true);
-  // });
-
-  it('should return 404 when required fields are missing', async () => {
-    const response = await request(app)
-      .post('/sendMsgToEmail')
-      .send({
-        msgText: "Test message",
-        toEmail: "qasimali24@gmail.com"
-        // msgSubject is missing
-      });
+  it('returns 404 when required fields are missing', async () => {
+    const response = await request(app).post('/sendMsgToEmail').send({ firstName: 'Sara' });
     expect(response.status).toBe(404);
-    expect(response.text).toBe("Required fields are missing.");
+    expect(response.text).toBe('Required fields are missing.');
+    expect(sendMail).not.toHaveBeenCalled();
   });
 
+  it('rejects the old free-form payload', async () => {
+    const response = await request(app).post('/sendMsgToEmail')
+      .send({ msgText: 'spam', toEmail: 'victim@example.com', msgSubject: 'spam' });
+    expect(response.status).toBe(404);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it('ignores any recipient or subject in the request and escapes HTML', async () => {
+    const response = await request(app).post('/sendMsgToEmail')
+      .send({ ...form, toEmail: 'victim@example.com', msgSubject: 'spam', msgText: 'spam' });
+    expect(response.status).toBe(200);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.to).toBe('owner@example.com');
+    expect(mail.subject).toBe('dedicatedparents.org - new ticket created');
+    expect(mail.html).toContain('Hi &lt;b&gt;there&lt;/b&gt;');
+    expect(mail.html).not.toContain('spam');
+  });
+
+  it('always uses SSL on port 465', async () => {
+    await request(app).post('/sendMsgToEmail').send(form);
+    expect(createTransport.mock.calls[0][0]).toMatchObject({ port: 465, secure: true });
+  });
+});
+
+describe('POST /subscribe', () => {
+  const person = { firstName: 'Sara', lastName: 'Khan' };
+
+  beforeEach(() => {
+    jest.spyOn(Subscribers, 'findOne').mockReturnValue(lean(null));
+    jest.spyOn(Subscribers, 'findOneAndUpdate').mockImplementation(async (q, d) => ({ ...d, _id: 'abc123' }));
+    jest.spyOn(Newsletters, 'findOne').mockReturnValue(lean({
+      subject: 'Verify Email',
+      body: '<a href="{{data.env}}/verifyEmail/n?email={{data.email}}&amp;uniqueCode={{data._id}}">Verify</a>',
+    }));
+    jest.spyOn(Logs, 'create').mockResolvedValue({});
+  });
+
+  it.each(['sara+news@example.com', 'sara@school.info', ' sara@family.online '])('accepts %s', async (email) => {
+    const response = await request(app).post('/subscribe').type('form').send({ ...person, email });
+    expect(response.status).toBe(200);
+    const mail = sendMail.mock.calls[0][0];
+    expect(mail.to).toBe(email.trim());
+    expect(mail.html).toContain('uniqueCode=abc123');
+  });
+
+  it('rejects an invalid address without saving it', async () => {
+    const response = await request(app).post('/subscribe').type('form').send({ ...person, email: 'nope' });
+    expect(response.status).toBe(400);
+    expect(Subscribers.findOneAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it('reports an error when the verification email cannot be sent', async () => {
+    sendMail.mockRejectedValue(new Error('Connection closed'));
+    const response = await request(app).post('/subscribe').type('form').send({ ...person, email: 'sara@example.com' });
+    expect(response.status).toBe(500);
+    expect(response.text).toContain("couldn't send your verification email");
+  });
+
+  it('verifies "+" addresses from an unencoded link', async () => {
+    await request(app).get('/verifyEmail/n?email=sara+news@example.com&uniqueCode=abc123');
+    expect(Subscribers.findOneAndUpdate.mock.calls[0][0]).toMatchObject({ email: 'sara+news@example.com', _id: 'abc123' });
+  });
 });

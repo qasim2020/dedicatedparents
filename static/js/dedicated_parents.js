@@ -1,11 +1,7 @@
 let myFuncs = {
 
     validateEmail: function(mail) {
-        console.log({mail});
-        if (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{1,3})+$/.test(mail)) {
-           return true;
-        }
-        return false;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
     }, 
 
     verifyEmail: function(e) {
@@ -18,12 +14,14 @@ let myFuncs = {
 
         $(e.target).closest("form").find(".error").remove();
 
-        if (!(myFuncs.validateEmail( $("#email").val() ) ) ) {
+        const email = $("#email").val().trim();
+
+        if (!(myFuncs.validateEmail(email))) {
             return $(e.target).html("Invalid Email");
         };
 
         $(e.target).closest("form").find("input").each( (key, val) => {
-            let check = $(val).val();
+            let check = $(val).val().trim();
             if (check.length == 0) {
                 test = false;
             }
@@ -39,7 +37,7 @@ let myFuncs = {
         let data = {
             firstName: $("#name").val(), 
             lastName: $("#last-name").val(), 
-            email: $("#email").val()
+            email: email
         };
 
         $.ajax({
@@ -50,7 +48,7 @@ let myFuncs = {
         }).fail( err => {
             console.log(err);
             $(e.target).html("Error!");
-            $(e.target).closest("fieldset").append(`<p class="error">${err.responseText}</p>`);
+            $(e.target).closest("fieldset").append($('<p class="error"></p>').text(err.responseText || "Something went wrong. Please try again."));
         });
 
     }, 

@@ -6,11 +6,20 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+const escapeHtml = (value) => String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+// Contact form notification. This route is public, so the recipient and subject
+// are fixed here and must never be taken from the request.
 const sendMsgToEmail = async (req, res) => {
-    const { msgText, toEmail, msgSubject } = req.body;
+    const { firstName, lastName, email, message, location } = req.body;
     const { brand } = req.params;
 
-    if (!msgText || !toEmail || !msgSubject) {
+    if (!firstName || !lastName || !email || !message) {
         return {
             status: 404,
             error: "Required fields are missing."
@@ -18,11 +27,23 @@ const sendMsgToEmail = async (req, res) => {
     }
 
     try {
-        await sendMail({ 
-            msg: msgText, 
-            toEmail, 
-            subject: msgSubject, 
-            brand 
+        const toEmail = process.env.CONTACT_EMAIL;
+        if (!toEmail) throw new Error('CONTACT_EMAIL is not configured.');
+
+        const msg = [
+            'New message sent from dedicatedparents.org contact form.',
+            `First Name: ${escapeHtml(firstName)}`,
+            `Last Name: ${escapeHtml(lastName)}`,
+            `User Email: ${escapeHtml(email)}`,
+            `User Message: ${escapeHtml(message).replace(/\n/g, '<br>')}`,
+            `Browser Location: ${escapeHtml(JSON.stringify(location ?? {}))}`,
+        ].join('<br>\n');
+
+        await sendMail({
+            msg,
+            toEmail,
+            subject: 'dedicatedparents.org - new ticket created',
+            brand
         });
 
         return { success: true };
@@ -48,10 +69,12 @@ const sendMail = async ({ type, template, context, toEmail, subject, brand, msg 
         throw new Error('Email settings are not configured. Please update settings first.');
     }
 
+    const port = Number(process.env.EMAIL_PORT || 465);
     const transporter = nodemailer.createTransport({
         host,
-        port: Number(process.env.EMAIL_PORT || 465),
-        secure: (process.env.EMAIL_SSL || 'true') === 'true',
+        port,
+        // Port 465 always needs SSL from the start
+        secure: port === 465 || process.env.EMAIL_SSL === 'true',
         auth: {
             user,
             pass,

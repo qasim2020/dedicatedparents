@@ -6,13 +6,21 @@ import Logs from '../models/logs.js';
 const subscribe = async function(req, res) {
     try {
         const { brand } = req.params;
-        const { firstName, lastName } = req.body;
+        const firstName = String(req.body.firstName || '').trim();
+        const lastName = String(req.body.lastName || '').trim();
         const email = String(req.body.email || '').trim().toLowerCase();
 
         if (!firstName || !lastName || !email) {
             return {
                 status: 400,
                 error: 'Required fields are missing.'
+            };
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return {
+                status: 400,
+                error: 'Please enter a valid email address.'
             };
         }
 
@@ -77,7 +85,7 @@ const addOrUpdateSubscriber = async (model, subscriberData) => {
 };
 
 const generateVerificationUrl = (brand, email, id) => {
-    return `${process.env.DOMAIN_URL}/verifyEmail/n?email=${email}&uniqueCode=${id}`;
+    return `${process.env.DOMAIN_URL}/verifyEmail/n?email=${encodeURIComponent(email)}&uniqueCode=${id}`;
 };
 
 const sendVerificationEmail = async function(brand, subscriber, verifyUrl) {

@@ -104,15 +104,16 @@ $(document).ready(function() {
 
         if (!isValid) return;
 
-        const sendEmail = (msg) => {
+        const sendEmail = (locationData) => {
             $.ajax({
                 url: "/sendMsgToEmail",
                 type: 'POST',
                 data: JSON.stringify({
-                    msgText: msg,
-                    toEmail: "qasimali24@gmail.com",
-                    msgSubject: "dedicatedparents.org - new ticket created",
-                    brand: "dedicated_parents"
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: userEmail,
+                    message: userMessage,
+                    location: locationData
                 }),
                 contentType: "application/json"
             }).done(() => {
@@ -127,7 +128,7 @@ $(document).ready(function() {
             });
         };
 
-        const createTicket = (msg, res) => {
+        const createTicket = (res) => {
             $.ajax({
                 url: "/createTicket",
                 type: 'POST',
@@ -149,16 +150,8 @@ $(document).ready(function() {
         };
 
         const sendContactRequest = (locationData) => {
-            const msg = `
-New message sent from dedicatedparents.org contact form. <br>
-First Name: ${firstName}, <br>
-Last Name: ${lastName}, <br>
-User Email: ${userEmail}, <br>
-User Message: ${userMessage} <br>
-Browser Location: <br>
-${JSON.stringify(locationData)}`;
-            createTicket(msg, locationData);
-            sendEmail(msg);
+            createTicket(locationData);
+            sendEmail(locationData);
         };
 
         const getBrowserLocationAndSendEmail = () => {

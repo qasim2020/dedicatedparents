@@ -5,8 +5,9 @@ const verifyEmail = async function(req,res) {
 
     const model = Subscribers;
     let output = await model.findOneAndUpdate({
-        email: req.query.email,
-        _id: req.query.uniqueCode,
+        // An unencoded "+" in the emailed link arrives as a space
+        email: String(req.query.email || '').replace(/ /g, '+'),
+        _id: String(req.query.uniqueCode || ''),
         validation: false 
     },{
         validation: true,
