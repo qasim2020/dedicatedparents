@@ -962,21 +962,23 @@ a.flex-prev {
   margin-top: 30px;
 }
 .service-item .service-icon {
-  width: 50px;
-  height: 50px;
+  width: 36px;
+  height: 23px;
   text-align: center;
-  margin-right: 15px;
+  margin-right: 12px;
   float: left;
 }
 .service-item .service-icon i {
   color: #6b9262;
-  line-height: 50px;
-  font-size: 2.4em;
+  display: block;
+  line-height: 23px;
+  font-size: 28px;
 }
 .service-item .service-content {
   overflow: hidden;
 }
 .service-item .service-content h4.service-title {
+  line-height: 23px;
   text-transform: uppercase;
   font-size: 15px;
   margin: 0 0 15px 0;
