@@ -187,6 +187,16 @@ hbs.registerHelper('cloudinaryTransformation', (url, height, width, crop) => {
     return url.replace('/upload/', `/upload/${transformation}/`);
 })
 
+// Main image on detail pages: the whole image, to be shown at full width without padding.
+// Portrait images are cropped to 4:3 so they don't take over the page.
+hbs.registerHelper('cloudinaryFullWidth', (url) => {
+    if (!url || typeof url !== 'string') {
+        return '';
+    }
+    const size = 'if_ar_lt_1.0/c_fill,g_auto,w_1540,h_1155/if_else/c_limit,w_1540/if_end';
+    return url.replace('/upload/', `/upload/${size}/q_auto:good,f_auto/`);
+});
+
 hbs.registerHelper('eq', (a, b) => a === b);
 
 app.use((req, res, next) => {
