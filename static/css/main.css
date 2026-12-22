@@ -2607,3 +2607,37 @@ html[xmlns] .slides {
     padding: 12px;
     margin-top: 29px;
 }
+
+.list-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 30px;
+}
+.list-pagination a,
+.list-pagination span {
+  min-width: 44px;
+  padding: 11px 14px;
+  text-align: center;
+  background-color: white;
+  color: #6b9262;
+}
+.list-pagination a:hover {
+  background-color: #6b9262;
+  color: white;
+}
+.list-pagination .current {
+  background-color: #faca3a;
+  color: #232323;
+}
+@media (max-width: 480px) {
+  .list-pagination {
+    gap: 4px;
+  }
+  .list-pagination a,
+  .list-pagination span {
+    min-width: 40px;
+    padding: 11px 8px;
+  }
+}

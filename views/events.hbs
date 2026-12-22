@@ -41,7 +41,7 @@
 					{{else}}
 					<h2 class="no-events-planned">No events planned yet.</h2>
 					{{/if}}
-					<div class="page-header no-border">
+					<div class="page-header no-border" id="past-events">
 						<h2 class="page-title">Our Past Events</h2>
 					</div>
 					{{#each pastEvents}}
@@ -64,13 +64,15 @@
 						</div> <!-- /.event-content -->
 					</div> <!-- /.event-list -->
 					{{/each}}
-					<!--
-					<div class="row">
-						<div class="col-md-12">
-							<a href="javascript:void(0);" class="load-more">Load More <i class="fa fa-refresh"></i></a>
-						</div>
-					</div> 
-					-->
+					{{#if pagination}}
+					<nav class="list-pagination" aria-label="Past events pages">
+						{{#if pagination.prev}}<a href="/events?page={{pagination.prev}}#past-events" rel="prev">&larr; Prev</a>{{/if}}
+						{{#each pagination.pages}}
+						{{#if this.current}}<span class="current" aria-current="page">{{this.number}}</span>{{else}}<a href="/events?page={{this.number}}#past-events" aria-label="Page {{this.number}}">{{this.number}}</a>{{/if}}
+						{{/each}}
+						{{#if pagination.next}}<a href="/events?page={{pagination.next}}#past-events" rel="next">Next &rarr;</a>{{/if}}
+					</nav>
+					{{/if}}
 				</div> 
 
 				<div class="col-md-4">
