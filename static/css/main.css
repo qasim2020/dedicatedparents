@@ -1075,19 +1075,27 @@ a.flex-prev {
   overflow: hidden;
   background-color: white;
   margin-top: 30px;
+  display: flex;
+  align-items: stretch;
 }
 .cause-list .cause-thumb {
-  width: 270px;
-  float: left;
+  flex: 0 0 300px;
+  min-height: 300px;
 }
 .cause-list .cause-thumb a.main-btn {
   display: block;
   text-align: center;
 }
 .cause-list .cause-thumb img {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .cause-list .cause-content {
+  flex: 1 1 auto;
   overflow: hidden;
 }
 .cause-list .cause-content h4.cause-title {
@@ -1105,10 +1113,14 @@ a.flex-prev {
   margin-bottom: 18px;
 }
 @media (max-width: 768px) {
+  .cause-list {
+    flex-direction: column;
+  }
   .cause-list .cause-thumb {
-    display: block;
-    float: none;
+    flex: 0 0 auto;
     width: 100%;
+    min-height: 0;
+    aspect-ratio: 1;
   }
 }
 
@@ -1597,10 +1609,21 @@ a.flex-prev {
   overflow: hidden;
   background-color: white;
   margin-top: 30px;
+  display: flex;
+  align-items: stretch;
 }
 .blog-list .post-thumb {
-  width: 300px;
-  float: left;
+  flex: 0 0 300px;
+  min-height: 300px;
+}
+.blog-list .post-thumb img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
 }
 .blog-list .post-content {
   padding: 30px;
@@ -1611,9 +1634,14 @@ a.flex-prev {
   margin: 0 0 15px 0;
 }
 @media (max-width: 768px) {
+  .blog-list {
+    flex-direction: column;
+  }
   .blog-list .post-thumb {
+    flex: 0 0 auto;
     width: 100%;
-    display: block;
+    min-height: 0;
+    aspect-ratio: 1;
   }
 }
 
