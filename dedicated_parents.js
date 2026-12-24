@@ -21,6 +21,7 @@ import {
     tokenExpiry,
     isStrongPassword,
 } from './services/memberAuthService.js';
+import { normalizePhone, PHONE_ERROR } from './services/phoneService.js';
 import { listPublishedWebinars } from './services/webinarService.js';
 import { createSignedDownloadUrl } from './services/attachmentStorageService.js';
 
@@ -480,6 +481,7 @@ app.get('/members/signup', async (req, res) => {
         inviteToken: inviteToken || '',
         invitedEmail: inviteMember?.email || '',
         inviteName: inviteMember?.name || '',
+        invitePhone: inviteMember?.phone || '',
         inviteError,
     });
 });
@@ -489,14 +491,25 @@ app.post('/members/signup', async (req, res) => {
         const name = String(req.body.name || '').trim();
         const email = normalizeEmail(req.body.email);
         const password = String(req.body.password || '');
+        const phone = normalizePhone(req.body.phone);
         const inviteToken = String(req.body.inviteToken || '').trim();
 
+        if (!name) {
+            return res.status(400).json({ error: 'Please enter your name.' });
+        }
+        if (!inviteToken && !isValidEmail(email)) {
+            return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+        if (!phone) {
+            return res.status(400).json({ error: PHONE_ERROR });
+        }
+        if (!isStrongPassword(password)) {
+            return res.status(400).json({
+                error: 'Password needs at least 8 characters, with upper and lower case letters, a number and a symbol.',
+            });
+        }
+
         if (inviteToken) {
-            if (!name || !isStrongPassword(password)) {
-                return res.status(400).json({
-                    error: 'Name and a strong password are required.',
-                });
-            }
 
             const invitedMember = await Members.findOne({
                 verificationToken: hashToken(inviteToken),
@@ -514,6 +527,7 @@ app.post('/members/signup', async (req, res) => {
 
             const { salt, hash } = await hashPassword(password);
             invitedMember.name = name;
+            invitedMember.phone = phone;
             invitedMember.passwordSalt = salt;
             invitedMember.passwordHash = hash;
             invitedMember.status = 'active';
@@ -523,12 +537,6 @@ app.post('/members/signup', async (req, res) => {
             await invitedMember.save();
 
             return setMemberSession(req, res, invitedMember);
-        }
-
-        if (!name || !isValidEmail(email) || !isStrongPassword(password)) {
-            return res.status(400).json({
-                error: 'Name, valid email, and strong password are required.',
-            });
         }
 
         const existing = await Members.findOne({ email });
@@ -542,6 +550,7 @@ app.post('/members/signup', async (req, res) => {
         await Members.create({
             name,
             email,
+            phone,
             passwordSalt: salt,
             passwordHash: hash,
             status: 'pending',

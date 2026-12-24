@@ -22,18 +22,32 @@
                         </small>
                     </div>
                     {{/if}}
-                    <p>Name</p>
-                    <input id="memberName" class="form-control" placeholder="Your full name" value="{{inviteName}}">
-                    <p style="margin-top:10px;">Email</p>
-                    <input id="memberEmail" type="email" class="form-control" placeholder="Email" value="{{invitedEmail}}" {{#if inviteMode}}disabled{{/if}}>
-                    {{#if inviteMode}}
-                    <input id="inviteToken" type="hidden" value="{{inviteToken}}">
-                    <small style="display:block; margin-top:6px; color:#587294;">This invited email cannot be changed.</small>
-                    {{/if}}
-                    <p style="margin-top:10px;">Password</p>
-                    <input id="memberPassword" type="password" class="form-control" placeholder="Strong password">
-                    <button id="memberSignupBtn" class="mainBtn" style="margin-top:15px;">{{#if inviteMode}}Complete Registration{{else}}Create Account{{/if}}</button>
-                    <div id="memberSignupFeedback" style="display:none; margin-top:12px; padding:12px 14px; border-radius:8px;"></div>
+                    <form id="memberSignupForm" style="margin-top:20px;" novalidate>
+                        <div class="form-group">
+                            <label for="memberName">Name</label>
+                            <input id="memberName" class="form-control" placeholder="Your full name" value="{{inviteName}}" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberEmail">Email</label>
+                            <input id="memberEmail" type="email" class="form-control" placeholder="you@example.com" value="{{invitedEmail}}" autocomplete="email" required {{#if inviteMode}}disabled{{/if}}>
+                            {{#if inviteMode}}
+                            <input id="inviteToken" type="hidden" value="{{inviteToken}}">
+                            <small class="help-block">This invited email cannot be changed.</small>
+                            {{/if}}
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPhone">Phone number</label>
+                            <input id="memberPhone" type="tel" class="form-control" placeholder="070 123 45 67" value="{{invitePhone}}" autocomplete="tel" aria-describedby="memberPhoneHelp" required>
+                            <small id="memberPhoneHelp" class="help-block">Outside Sweden? Include the country code, e.g. +44.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="memberPassword">Password</label>
+                            <input id="memberPassword" type="password" class="form-control" autocomplete="new-password" aria-describedby="memberPasswordHelp" required>
+                            <small id="memberPasswordHelp" class="help-block">At least 8 characters, with upper and lower case letters, a number and a symbol.</small>
+                        </div>
+                        <button id="memberSignupBtn" type="submit" class="mainBtn">{{#if inviteMode}}Complete Registration{{else}}Create Account{{/if}}</button>
+                    </form>
+                    <div id="memberSignupFeedback" role="alert" style="display:none; margin-top:12px; padding:12px 14px; border-radius:8px;"></div>
                     <p style="margin-top:15px;"><a href="/members/login">Back to login</a></p>
                 </div>
             </div>
@@ -41,10 +55,14 @@
     </div>
     {{> footer}}
     <script>
-      document.getElementById('memberSignupBtn').addEventListener('click', async () => {
+      document.getElementById('memberSignupForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = document.getElementById('memberSignupBtn');
+        if (button.disabled) return;
         const payload = {
           name: document.getElementById('memberName').value,
           email: document.getElementById('memberEmail').value,
+          phone: document.getElementById('memberPhone').value,
           password: document.getElementById('memberPassword').value,
           inviteToken: document.getElementById('inviteToken') ? document.getElementById('inviteToken').value : '',
         };
@@ -64,21 +82,28 @@
           }
         }
 
-        const res = await fetch('/members/signup', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        button.disabled = true;
+        try {
+          const res = await fetch('/members/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showFeedback(data.error || 'Signup failed', 'error');
-          return;
-        }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            showFeedback(data.error || 'Signup failed', 'error');
+            return;
+          }
 
-        showFeedback(data.warning || data.message || 'Signup successful. Check your email.', 'success');
-        if (data.redirect) {
-          window.location.href = data.redirect;
+          showFeedback(data.warning || data.message || 'Signup successful. Check your email.', 'success');
+          if (data.redirect) {
+            window.location.href = data.redirect;
+          }
+        } catch (error) {
+          showFeedback('Could not reach the server. Please try again.', 'error');
+        } finally {
+          button.disabled = false;
         }
       });
     </script>

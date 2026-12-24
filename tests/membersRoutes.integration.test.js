@@ -119,9 +119,11 @@ describe('members routes integration', () => {
     const signupRes = await agent.post('/members/signup').send({
       name: 'New Member',
       email: 'new@member.com',
+      phone: '070-123 45 67',
       password: 'Strong1!pass',
     });
     expect(signupRes.status).toBe(201);
+    expect(Members.create).toHaveBeenCalledWith(expect.objectContaining({ phone: '+46701234567' }));
     expect(signupRes.body.success).toBe(true);
 
     const verifyRes = await agent.get('/members/verify-email?token=testtoken');
@@ -141,6 +143,39 @@ describe('members routes integration', () => {
     const detailRes = await agent.get('/members/webinars/week-1');
     expect(detailRes.status).toBe(200);
     expect(detailRes.text).toContain('Download Worksheet');
+  });
+
+  it.each([undefined, '', '12345', 'not a phone', { $ne: null }])('signup rejects phone %p', async (phone) => {
+    const create = jest.spyOn(Members, 'create').mockResolvedValue({});
+    const res = await request(app).post('/members/signup').send({
+      name: 'New Member',
+      email: 'new@member.com',
+      phone,
+      password: 'Strong1!pass',
+    });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/phone number/);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('completing an invite saves the phone number', async () => {
+    const invited = {
+      _id: '507f1f77bcf86cd799439011',
+      email: 'invited@member.com',
+      status: 'invited',
+      save: jest.fn().mockResolvedValue(true),
+    };
+    jest.spyOn(Members, 'findOne').mockResolvedValue(invited);
+
+    const res = await request(app).post('/members/signup').send({
+      name: 'Invited Member',
+      phone: '+44 7911 123456',
+      password: 'Strong1!pass',
+      inviteToken: 'testtoken',
+    });
+    expect(res.status).toBe(200);
+    expect(invited.save).toHaveBeenCalled();
+    expect(invited.phone).toBe('+447911123456');
   });
 
   it('disabled members cannot authenticate', async () => {
