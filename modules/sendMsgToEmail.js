@@ -13,6 +13,9 @@ const escapeHtml = (value) => String(value ?? '')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
+// One plain address only: no names, lists or line breaks.
+const isPlainEmail = (value) => typeof value === 'string' && /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(value.trim());
+
 // Contact form notification. This route is public, so the recipient and subject
 // are fixed here and must never be taken from the request.
 const sendMsgToEmail = async (req, res) => {
@@ -43,6 +46,7 @@ const sendMsgToEmail = async (req, res) => {
             msg,
             toEmail,
             subject: 'dedicatedparents.org - new ticket created',
+            replyTo: isPlainEmail(email) ? String(email).trim() : undefined,
             brand
         });
 
@@ -56,7 +60,7 @@ const sendMsgToEmail = async (req, res) => {
     }
 };
 
-const sendMail = async ({ type, template, context, toEmail, subject, brand, msg }) => {
+const sendMail = async ({ type, template, context, toEmail, subject, brand, msg, replyTo }) => {
     const model = Themes;
     const output = await model.findOne({ brand }).lean();
 
@@ -88,6 +92,7 @@ const sendMail = async ({ type, template, context, toEmail, subject, brand, msg 
         to: toEmail,
         subject,
         html,
+        ...(replyTo ? { replyTo } : {}),
     };
 
     return await transporter.sendMail(mailOptions);

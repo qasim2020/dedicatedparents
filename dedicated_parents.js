@@ -349,6 +349,9 @@ app.get('/causes', async (req,res) => {
     res.render('causes', data);
 });
 
+// The Volunteering page links here. Volunteers get in touch through the contact form.
+app.get('/volunteer', (req, res) => res.redirect('/contact-us'));
+
 app.get('/contact-us', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await contactUs(req,res);
