@@ -27,7 +27,7 @@ const getComments = async function(req,res) {
         output.map(async val => {
             return {
                 comment: val, 
-                replies: await commentsModel.find({replyTo: val._id.toString()}).sort({_id: 1}).lean()
+                replies: await commentsModel.find({replyTo: val._id.toString(), approved: "true"}).sort({_id: 1}).lean()
             }
         }) 
     );
