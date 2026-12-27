@@ -280,6 +280,8 @@ function requireMemberAuth(req, res, next) {
     next();
 }
 
+const PENDING_MESSAGE = 'Your membership is waiting for approval. We will email you when it is ready.';
+
 function memberPageDefaults() {
     return {
         footerBlogs: [],
@@ -418,6 +420,7 @@ app.get('/members/login', async (req, res) => {
         ...common,
         active: 'members',
         message: req.query.disabled ? 'Your account is disabled. Please contact support.' : '',
+        notice: req.query.pending ? `Your new password is saved. ${PENDING_MESSAGE}` : '',
     });
 });
 
@@ -445,6 +448,10 @@ app.post('/members/login', async (req, res) => {
         const ok = await verifyPassword(password, member.passwordSalt, member.passwordHash);
         if (!ok) {
             return res.status(401).json({ error: 'Invalid email or password.' });
+        }
+
+        if (member.status !== 'active') {
+            return res.status(403).json({ error: PENDING_MESSAGE });
         }
 
         setMemberSession(req, res, member);
@@ -476,7 +483,7 @@ app.get('/members/signup', async (req, res) => {
 
     res.render('members-signup', {
         ...common,
-        active: 'members',
+        active: 'join',
         inviteMode: Boolean(inviteMember),
         inviteToken: inviteToken || '',
         invitedEmail: inviteMember?.email || '',
@@ -563,28 +570,28 @@ app.post('/members/signup', async (req, res) => {
         try {
             await sendMemberEmail({
                 to: email,
-                subject: 'Verify your Dedicated Parents member account',
+                subject: 'Confirm your email for Dedicated Parents membership',
                 html: await renderMemberActionEmail({
                     name,
                     portalLabel: 'Dedicated Parents Members',
-                    heading: 'Verify Your Account',
-                    introLine: `Welcome to <strong>Dedicated Parents</strong> members-only webinars.`,
-                    bodyLine: 'Use the button below to verify your email and activate your account.',
+                    heading: 'Confirm Your Email',
+                    introLine: 'Thank you for applying to become a <strong>Dedicated Parents</strong> member.',
+                    bodyLine: 'Please confirm your email with the button below. We will then contact you about the membership fee, and email you when your membership is approved.',
                     buttonUrl: verifyUrl,
-                    buttonText: 'Verify My Account',
+                    buttonText: 'Confirm My Email',
                     hint: 'This verification link expires in 48 hours for your security.',
                 }),
             });
         } catch (mailError) {
             return res.status(201).json({
                 success: true,
-                warning: 'Account created, but verification email could not be sent.',
+                warning: 'We have your application, but could not send the confirmation email. We will contact you.',
             });
         }
 
         return res.status(201).json({
             success: true,
-            message: 'Account created. Please verify your email.',
+            message: 'Thank you for applying! Please check your email and confirm your address. We will then contact you about the fee.',
         });
     } catch (error) {
         return res.status(500).json({ error: error.message });
@@ -596,21 +603,24 @@ app.get('/members/verify-email', async (req, res) => {
         const token = String(req.query.token || '');
         let message = 'Verification link is invalid or expired.';
         let success = false;
+        let member = null;
 
         if (token) {
-            const member = await Members.findOne({
+            member = await Members.findOne({
                 verificationToken: hashToken(token),
                 verificationTokenExpiresAt: { $gt: new Date() },
             });
 
             if (member) {
+                // Verifying the email does not grant access: an admin approves the member.
                 member.emailVerified = true;
-                member.status = 'active';
                 member.verificationToken = null;
                 member.verificationTokenExpiresAt = null;
                 await member.save();
                 success = true;
-                message = 'Email verified. You can now log in.';
+                message = member.status === 'active'
+                    ? 'Email verified. You can now log in.'
+                    : 'Email verified. We will contact you about the fee and email you when your membership is approved.';
             }
         }
 
@@ -619,6 +629,7 @@ app.get('/members/verify-email', async (req, res) => {
             ...common,
             active: 'members',
             success,
+            canLogin: success && member?.status === 'active',
             message,
         });
     } catch (error) {
@@ -706,11 +717,16 @@ app.post('/members/reset-password', async (req, res) => {
         const { salt, hash } = await hashPassword(password);
         member.passwordSalt = salt;
         member.passwordHash = hash;
-        member.status = 'active';
+        // An applicant still needs approval after setting a new password.
+        if (member.status !== 'pending') member.status = 'active';
         member.emailVerified = true;
         member.resetToken = null;
         member.resetTokenExpiresAt = null;
         await member.save();
+
+        if (member.status === 'pending') {
+            return res.json({ success: true, redirect: '/members/login?pending=1' });
+        }
 
         return setMemberSession(req, res, member);
     } catch (error) {

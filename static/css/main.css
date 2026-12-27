@@ -984,6 +984,80 @@ a.flex-prev {
   margin: 0 0 15px 0;
 }
 
+.member-promo h3 {
+  margin: 0 0 10px 0;
+  font-size: 20px;
+}
+.member-promo a.main-btn,
+.menu-wrapper .button-holder a.main-btn {
+  display: inline-block;
+  height: 36px;
+  padding: 0 15px;
+  font-size: 13px;
+  line-height: 36px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.member-promo a.main-btn {
+  margin-right: 15px;
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  .menu-wrapper .main-menu ul.sf-menu > li {
+    padding: 0 18px;
+  }
+  .menu-wrapper .button-holder {
+    padding-left: 0;
+  }
+  .menu-wrapper .button-holder a.main-btn {
+    padding: 0 10px;
+  }
+}
+.member-promo .member-login {
+  display: inline-block;
+  line-height: 36px;
+}
+.member-promo .member-note {
+  margin: 15px 0 0 0;
+  font-size: 13px;
+}
+
+.member-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20px -10px 5px -10px;
+  padding: 0;
+  list-style: none;
+}
+.member-benefits li {
+  display: flex;
+  width: 50%;
+  padding: 0 10px;
+  margin-bottom: 20px;
+}
+.member-benefits i {
+  flex: 0 0 36px;
+  color: #6b9262;
+  font-size: 22px;
+  line-height: 22px;
+}
+.member-benefits strong {
+  display: block;
+  color: #232323;
+}
+@media (max-width: 767px) {
+  .member-benefits li {
+    width: 100%;
+  }
+}
+
+.member-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.member-steps li {
+  margin-bottom: 8px;
+}
+
 .last-causes .cause-grid {
   margin-top: 0;
 }

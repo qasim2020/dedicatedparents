@@ -178,6 +178,35 @@ describe('members routes integration', () => {
     expect(invited.phone).toBe('+447911123456');
   });
 
+  it.each(['pending', 'invited'])('%s members cannot log in, even with a verified email', async (status) => {
+    const { salt, hash } = await hashPassword('Strong1!pass');
+    jest.spyOn(Members, 'findOne').mockResolvedValue({
+      _id: '507f1f77bcf86cd799439011',
+      status,
+      emailVerified: true,
+      passwordSalt: salt,
+      passwordHash: hash,
+    });
+    const res = await request(app).post('/members/login').send({ email: 'a@member.com', password: 'Strong1!pass' });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toMatch(/waiting for approval/);
+  });
+
+  it('verifying an email or resetting a password does not approve an applicant', async () => {
+    const applicant = { _id: '507f1f77bcf86cd799439011', status: 'pending', save: jest.fn().mockResolvedValue(true) };
+    jest.spyOn(Members, 'findOne').mockResolvedValue(applicant);
+    const agent = request.agent(app);
+
+    await agent.get('/members/verify-email?token=testtoken');
+    expect(applicant.emailVerified).toBe(true);
+    expect(applicant.status).toBe('pending');
+
+    const res = await agent.post('/members/reset-password').send({ token: 'testtoken', password: 'Strong1!pass' });
+    expect(res.body.redirect).toBe('/members/login?pending=1');
+    expect(applicant.status).toBe('pending');
+    expect((await agent.get('/members/webinars')).headers.location).toBe('/members/login');
+  });
+
   it('disabled members cannot authenticate', async () => {
     const { salt, hash } = await hashPassword('Strong1!pass');
 

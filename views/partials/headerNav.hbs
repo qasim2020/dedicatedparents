@@ -20,8 +20,11 @@
                                     <li {{#if (matchValues 'contact' active)}}class="active"{{/if}}>
                                         <a href="/contact-us">Contact</a>
                                     </li>
+                                    {{#unless member.id}}
+                                    <li {{#if (matchValues 'join' active)}}class="active"{{/if}}><a href="/members/signup">Become a member</a></li>
+                                    {{/unless}}
                                     <li {{#if (matchValues 'members' active)}}class="active"{{/if}}>
-                                        <a href="{{#if member.id}}/members/webinars{{else}}/members/login{{/if}}">Members</a>
+                                        <a href="{{#if member.id}}/members/webinars{{else}}/members/login{{/if}}">{{#if member.id}}Members{{else}}Log in{{/if}}</a>
                                         {{#if member.id}}
                                         <ul>
                                             <li><a href="/members/webinars">Webinars</a></li>
@@ -123,7 +126,7 @@
 </li>
 <li {{#if (matchValues 'contact' active)}}class="active"{{/if}}><a href="/contact-us">Contact</a></li>
 <li {{#if (matchValues 'members' active)}}class="active"{{/if}}>
-    <a href="{{#if member.id}}/members/webinars{{else}}/members/login{{/if}}">Members</a>
+    <a href="{{#if member.id}}/members/webinars{{else}}/members/login{{/if}}">{{#if member.id}}Members{{else}}Log in{{/if}}</a>
     {{#if member.id}}
     <ul>
         <li><a href="/members/webinars">Webinars</a></li>
@@ -138,6 +141,7 @@
                                         </div>
                                         <!-- /.main-menu -->
                                         <div class="col-md-2 button-holder">
+                                            {{#unless member.id}}<a href="/members/signup" class="main-btn">Become a member</a>{{/unless}}
                                         </div>
                                         <!-- /.col-md-2 -->
                                     </div>

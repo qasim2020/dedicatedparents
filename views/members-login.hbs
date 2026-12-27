@@ -16,6 +16,11 @@
                         {{message}}
                     </div>
                     {{/if}}
+                    {{#if notice}}
+                    <div style="margin-bottom:12px; padding:12px 14px; border-radius:8px; border:1px solid #b7e2bf; background:#edf9ef; color:#1f6b2a;">
+                        {{notice}}
+                    </div>
+                    {{/if}}
                     <p>Email</p>
                     <input id="memberEmail" type="email" class="form-control" placeholder="Email">
                     <p style="margin-top:10px;">Password</p>
@@ -23,9 +28,9 @@
                     <button id="memberLoginBtn" class="mainBtn" style="margin-top:15px;">Log In</button>
                     <div id="memberLoginFeedback" style="display:none; margin-top:12px; padding:12px 14px; border-radius:8px;"></div>
                     <p style="margin-top:15px;">
-                        <a href="/members/signup">Create account</a> |
                         <a href="/members/forgot-password">Forgot password</a>
                     </p>
+                    <p>Not a member yet? <a href="/members/signup">Become a member</a></p>
                 </div>
             </div>
         </div>

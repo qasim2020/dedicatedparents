@@ -11,7 +11,7 @@
             <div class="col-md-8 col-md-offset-2 text-center">
                 <div class="page-header"><h2 class="page-title">Member Verification</h2></div>
                 <p class="{{#if success}}alert alert-success{{else}}error{{/if}}">{{message}}</p>
-                <p><a href="/members/login">Continue to login</a></p>
+                {{#if canLogin}}<p><a href="/members/login">Continue to login</a></p>{{else}}<p><a href="/">Back to the homepage</a></p>{{/if}}
             </div>
         </div>
     </div>
