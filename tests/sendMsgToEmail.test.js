@@ -50,6 +50,12 @@ describe('POST /sendMsgToEmail', () => {
     expect(sendMail).not.toHaveBeenCalled();
   });
 
+  it('does not set a reply address that is not one plain email', async () => {
+    const response = await request(app).post('/sendMsgToEmail').send({ ...form, email: 'a@example.com, b@example.com' });
+    expect(response.status).toBe(200);
+    expect(sendMail.mock.calls[0][0].replyTo).toBeUndefined();
+  });
+
   it('ignores any recipient or subject in the request and escapes HTML', async () => {
     const response = await request(app).post('/sendMsgToEmail')
       .send({ ...form, toEmail: 'victim@example.com', msgSubject: 'spam', msgText: 'spam' });
@@ -57,6 +63,7 @@ describe('POST /sendMsgToEmail', () => {
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe('owner@example.com');
     expect(mail.subject).toBe('dedicatedparents.org - new ticket created');
+    expect(mail.replyTo).toBe('sara@example.com');
     expect(mail.html).toContain('Hi &lt;b&gt;there&lt;/b&gt;');
     expect(mail.html).not.toContain('spam');
   });
