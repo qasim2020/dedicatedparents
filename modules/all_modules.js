@@ -401,6 +401,7 @@ const all_modules = {
 
         // CMS stores the description under content; the view expects detail.
         currentDocument.detail = currentDocument.content || currentDocument.detail || '';
+        currentDocument.summary = currentDocument.summary || currentDocument.excerpt || '';
 
         // CMS stores dates as eventDate/eventEndDate; the view expects date + formatted strings.
         const formatDMY = (value) => {

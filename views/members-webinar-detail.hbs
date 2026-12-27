@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html class="no-js" lang="en">
 <head>
-    <title>{{webinar.title}} | Dedicated Parents</title>
-    {{> header img=meta.img}}
+    {{> header img=meta.img pageTitle=webinar.title pageDescription=(shareText webinar.summary)}}
 </head>
 <body>
     {{> headerNav active='members'}}

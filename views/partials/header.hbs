@@ -1,25 +1,25 @@
 <!-- Meta Tags for SEO -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents." />
+<meta name="description" content="{{#if pageDescription}}{{pageDescription}}{{else}}Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents.{{/if}}" />
 <meta name="author" content="Qasim">
 <meta name="robots" content="index, follow">
 <meta name="keywords" content="parenting, volunteer, support, advice, family, children, parents">
-<title>Dedicated Parents - Volunteer Parenting Organisation</title>
+<title>{{#if pageTitle}}{{pageTitle}} | Dedicated Parents{{else}}Dedicated Parents - Volunteer Parenting Organisation{{/if}}</title>
 
 <!-- Open Graph / Facebook -->
-<meta property="og:title" content="Dedicated Parents - Volunteer Parenting Organisation" />
-<meta property="og:description" content="Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents." />
-<meta property="og:image" content="{{img}}" />
-<meta property="og:url" content="https://dedicatedparents.org" />
+<meta property="og:title" content="{{#if pageTitle}}{{pageTitle}}{{else}}Dedicated Parents - Volunteer Parenting Organisation{{/if}}" />
+<meta property="og:description" content="{{#if pageDescription}}{{pageDescription}}{{else}}Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents.{{/if}}" />
+<meta property="og:image" content="{{#if img}}{{img}}{{else}}{{shareImage}}{{/if}}" />
+<meta property="og:url" content="{{pageUrl}}" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Dedicated Parents" />
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Dedicated Parents - Volunteer Parenting Organisation" />
-<meta name="twitter:description" content="Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents." />
-<meta name="twitter:image" content="{{img}}" />
+<meta name="twitter:title" content="{{#if pageTitle}}{{pageTitle}}{{else}}Dedicated Parents - Volunteer Parenting Organisation{{/if}}" />
+<meta name="twitter:description" content="{{#if pageDescription}}{{pageDescription}}{{else}}Dedicated Parents is a volunteer parenting organization offering resources, support, and advice for parents.{{/if}}" />
+<meta name="twitter:image" content="{{#if img}}{{img}}{{else}}{{shareImage}}{{/if}}" />
 <meta name="twitter:site" content="@dedicatedparents" />
 
 <!-- Favicons -->

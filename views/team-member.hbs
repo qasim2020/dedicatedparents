@@ -6,8 +6,7 @@
 <!--[if IE 8]> <html class="no-js lt-ie9" lang="en"> <![endif]-->
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->
     <head>
-        <title>{{staff.current.title}} / {{staff.current.role}}</title>
-        {{> header img=(cloudinaryTransformation staff.current.imageSrc 630 1200)}}
+        {{> header img=(cloudinaryTransformation staff.current.imageSrc 630 1200) pageTitle=staff.current.title pageDescription=(shareText staff.current.role staff.current.detail)}}
     </head>
     <body>
         {{> headerNav active='staffs'}}

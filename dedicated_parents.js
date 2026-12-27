@@ -43,6 +43,7 @@ import verifyEmail from './modules/verifyEmail.js';
 import postComment from './modules/postComment.js';
 import createTicket from './modules/createTicket.js';
 import { SHARE_IMAGE } from './modules/siteImages.js';
+import shareText from './modules/shareText.js';
 
 import sendErrorToTelegram from './modules/bot.js';
 
@@ -201,6 +202,10 @@ hbs.registerHelper('cloudinaryFullWidth', (url) => {
 
 hbs.registerHelper('eq', (a, b) => a === b);
 
+// Joins the given texts into one plain description for search results and share previews.
+hbs.registerHelper('firstOf', (...args) => args.slice(0, -1).find(Boolean) || '');
+hbs.registerHelper('shareText', (...args) => shareText(args.slice(0, -1)));
+
 app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
@@ -235,6 +240,13 @@ app.use((req, res, next) => {
         }
     });
 
+    next();
+});
+
+app.use((req, res, next) => {
+    // Used by the header partial for share previews. The query is left out: it can hold tokens.
+    res.locals.pageUrl = `${getBaseWebsiteUrl(req)}${req.path}`;
+    res.locals.shareImage = SHARE_IMAGE;
     next();
 });
 
