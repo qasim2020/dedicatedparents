@@ -24,6 +24,16 @@ import {
 import { normalizePhone, PHONE_ERROR } from './services/phoneService.js';
 import { listPublishedWebinars } from './services/webinarService.js';
 import { createSignedDownloadUrl } from './services/attachmentStorageService.js';
+import {
+    loginLimiter,
+    signupLimiter,
+    forgotPasswordLimiter,
+    resetPasswordLimiter,
+    contactEmailLimiter,
+    contactTicketLimiter,
+    subscribeLimiter,
+    commentLimiter,
+} from './middleware/rateLimit.js';
 
 import landingPage from './modules/landingPage.js';
 import events from './modules/events.js';
@@ -230,7 +240,8 @@ app.use((req, res, next) => {
     const forbiddenErrors = ['/overlay/fonts/Karla-regular.woff', '/robots.txt'];
 
     res.on('finish', () => {
-        if (res.statusCode > 399 && !forbiddenErrors.includes(req.originalUrl)) {
+        // Blocked repeats (429) are left out, or they would flood the chat.
+        if (res.statusCode > 399 && res.statusCode !== 429 && !forbiddenErrors.includes(req.originalUrl)) {
             const errorData = {
                 message: responseBody,
                 status: res.statusCode,
@@ -381,7 +392,7 @@ app.get('/page/:slug', async (req,res) => {
     res.render('page', data);
 });
 
-app.post('/sendMsgToEmail', async (req,res) => {
+app.post('/sendMsgToEmail', contactEmailLimiter, async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await sendMsgToEmail(req,res);
     if (data.success) {
@@ -391,7 +402,7 @@ app.post('/sendMsgToEmail', async (req,res) => {
     }
 });
 
-app.post('/subscribe', async (req,res) => {
+app.post('/subscribe', subscribeLimiter, async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await subscribe(req,res);
     if (data.success && !data.emailSent) {
@@ -412,7 +423,7 @@ const handleVerifyEmail = async (req,res) => {
 app.get('/verifyEmail', handleVerifyEmail);
 app.get('/verifyEmail/n', handleVerifyEmail);
 
-app.post('/postComment', async (req,res) => {
+app.post('/postComment', commentLimiter, async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await postComment(req,res);
     if (data.success) {
@@ -422,7 +433,7 @@ app.post('/postComment', async (req,res) => {
     }
 });
 
-app.post('/createTicket', async (req,res) => {
+app.post('/createTicket', contactTicketLimiter, async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await createTicket(req,res);
     if (data.success) {
@@ -442,7 +453,7 @@ app.get('/members/login', async (req, res) => {
     });
 });
 
-app.post('/members/login', async (req, res) => {
+app.post('/members/login', loginLimiter, async (req, res) => {
     try {
         const email = normalizeEmail(req.body.email);
         const password = String(req.body.password || '');
@@ -511,7 +522,7 @@ app.get('/members/signup', async (req, res) => {
     });
 });
 
-app.post('/members/signup', async (req, res) => {
+app.post('/members/signup', signupLimiter, async (req, res) => {
     try {
         const name = String(req.body.name || '').trim();
         const email = normalizeEmail(req.body.email);
@@ -663,7 +674,7 @@ app.get('/members/forgot-password', async (req, res) => {
     });
 });
 
-app.post('/members/forgot-password', async (req, res) => {
+app.post('/members/forgot-password', forgotPasswordLimiter, async (req, res) => {
     try {
         const email = normalizeEmail(req.body.email);
         if (!isValidEmail(email)) {
@@ -711,7 +722,7 @@ app.get('/members/reset-password', async (req, res) => {
     });
 });
 
-app.post('/members/reset-password', async (req, res) => {
+app.post('/members/reset-password', resetPasswordLimiter, async (req, res) => {
     try {
         const token = String(req.body.token || '');
         const password = String(req.body.password || '');
