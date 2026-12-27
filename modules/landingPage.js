@@ -4,7 +4,6 @@ import { SHARE_IMAGE } from './siteImages.js';
 const landingPage = async function(req, res) {
     req.params.module = req.query.lang || "en";
     let output = {
-        events: await all_modules.pastThreeEvents(req,res),
         futureThreeEvents: await all_modules.futureThreeEvents(req,res),
         futureEvents: await all_modules.futureFeaturedEvents(req,res),
         staffs: await all_modules.staffs(req,res), 

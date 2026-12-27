@@ -26,7 +26,7 @@
 				<div class="col-md-4 col-sm-6">
 					<div class="member-grid">
 						<div class="member-thumb">
-                            <img src="{{cloudinaryTransformation this.imageSrc 370 370 "face"}}" alt="">
+                            {{#if this.imageSrc}}<img src="{{cloudinaryTransformation this.imageSrc 370 370 "face"}}" alt="">{{else}}<span class="no-photo"><i class="fa fa-user"></i></span>{{/if}}
 						</div> <!-- /.member-thumb -->
 						<div class="member-content">
 							<div class="pull-left">
@@ -48,7 +48,7 @@
                                 {{/if}}
 							</ul>
 							<div class="clearfix"></div>
-                            <p>{{reduceStringLength this.detail '151'}}...</p>
+                            <p>{{this.excerpt}}</p>
                             <a href="/team-member/{{this.slug}}">Read More &rarr;</a>
 						</div> <!-- /.member-content -->
 					</div> <!-- /.member-grid -->

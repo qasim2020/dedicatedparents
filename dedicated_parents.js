@@ -135,10 +135,6 @@ hbs.registerHelper('getYear', function(date) {
     return input.getFullYear();
 });
 
-hbs.registerHelper('reduceStringLength', function(string, length) {
-    return string.substring(0, length);
-});
-
 hbs.registerHelper('toUpperCase', (str) => {
     return String(str || '').toUpperCase()
 });
@@ -149,7 +145,7 @@ hbs.registerHelper('splitComma', (val) => {
 });
 
 hbs.registerHelper('reduceStringLength', function(string, length) {
-    return string.substring(0, length);
+    return String(string ?? '').substring(0, length);
 });
 
 hbs.registerHelper('inc', (val) => {
