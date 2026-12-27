@@ -1094,6 +1094,11 @@ a.flex-prev {
   padding: 0 10px;
   margin-bottom: 20px;
 }
+@media (min-width: 1200px) {
+  .member-offer .member-benefits li {
+    width: 33.33%;
+  }
+}
 .member-benefits i {
   flex: 0 0 36px;
   color: #6b9262;
@@ -1107,6 +1112,39 @@ a.flex-prev {
 @media (max-width: 767px) {
   .member-benefits li {
     width: 100%;
+  }
+}
+
+.member-promo .member-fees-title {
+  margin: 5px 0 10px 0;
+  font-size: 16px;
+}
+.member-fees {
+  display: flex;
+  margin: 0 0 20px 0;
+  padding: 0;
+  border: 1px solid #eeeeee;
+  list-style: none;
+}
+.member-fees li {
+  flex: 1 1 0;
+  padding: 12px 15px;
+}
+.member-fees li + li {
+  border-left: 1px solid #eeeeee;
+}
+.member-fees span,
+.member-fees strong {
+  display: block;
+}
+.member-fees strong {
+  color: #232323;
+  font-size: 20px;
+  line-height: 28px;
+}
+@media (max-width: 480px) {
+  .member-fees li {
+    padding: 10px;
   }
 }
 
