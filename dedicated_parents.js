@@ -65,7 +65,7 @@ const __dirname = dirname(__filename);
 
 
 if (process.env.NODE_ENV !== 'test') {
-    connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true, })
+    connect(process.env.MONGO_URI)
         .then(() => { console.log('MongoDB connected'); })
         .catch((err) => { console.error('MongoDB connection error:', err); });
 }
