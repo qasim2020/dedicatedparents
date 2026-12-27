@@ -36,7 +36,7 @@
 						</div> <!-- /.blog-thumb -->
 						<div class="post-content">
 							<h4 class="post-title"><a href="/page/{{this.slug}}">{{this.title}}</a></h4>
-							<p class="post-meta"><a href="#">{{this.date}}</a> with <a href="#">4 Comments</a></p>
+							<p class="post-meta">{{this.date}}{{#if this.commentLabel}} with <a href="/page/{{this.slug}}">{{this.commentLabel}}</a>{{/if}}</p>
 							<p>{{this.subtitle}}</p>
 							<a href="/page/{{this.slug}}" class="read-more">Continue Reading &rarr;</a>
 						</div> <!-- /.blog-content -->

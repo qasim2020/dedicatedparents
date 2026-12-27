@@ -5,6 +5,8 @@ import Gallery from '../models/gallery.js';
 import Causes from '../models/causes.js';
 import Events from '../models/events.js';
 import Team from '../models/team.js';
+import { DEFAULT_POST_IMAGE } from './siteImages.js';
+import { addCommentCounts } from './getComments.js';
 
 let getObjectId = function(val) {
     return mongoose.Types.ObjectId(val);
@@ -70,7 +72,6 @@ const normalizeHomepageEvent = (event) => {
 
 // Blogs and pages share one collection. Fill in what a template needs when a post has no
 // image, and accept tags saved as a list as well as comma separated text.
-const DEFAULT_POST_IMAGE = 'https://res.cloudinary.com/miscellaneous/image/upload/v1693824932/dedicatedparents/pages-photos/help-and-support-at-dedicated-parents-banner.jpg';
 const normalizePost = (post) => ({
     ...post,
     bannerImg: post.bannerImg || DEFAULT_POST_IMAGE,
@@ -209,13 +210,13 @@ const all_modules = {
     blogPosts: async function(req,res) {
         const model = Blogs;
         let output = await model.find({visibility: "blog"}).sort({_id: -1}).lean();
-        return output.map(normalizePost);
+        return addCommentCounts(output.map(normalizePost));
     },
 
     pages: async function(req,res) {
         const model = Blogs;
         let output = await model.find({visibility: "page"}).sort({_id: -1}).lean();
-        return output.map(normalizePost);
+        return addCommentCounts(output.map(normalizePost));
     },
 
     blog: async function(req,res) {

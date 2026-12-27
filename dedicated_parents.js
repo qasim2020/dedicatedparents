@@ -42,6 +42,7 @@ import eventSingle from './modules/eventSingle.js';
 import verifyEmail from './modules/verifyEmail.js';
 import postComment from './modules/postComment.js';
 import createTicket from './modules/createTicket.js';
+import { SHARE_IMAGE } from './modules/siteImages.js';
 
 import sendErrorToTelegram from './modules/bot.js';
 
@@ -286,7 +287,7 @@ function memberPageDefaults() {
     return {
         footerBlogs: [],
         meta: {
-            img: 'https://res.cloudinary.com/miscellaneous/image/upload/v1728680792/dedicatedparents/meta-image.png',
+            img: SHARE_IMAGE,
         },
     };
 }

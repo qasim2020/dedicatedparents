@@ -1,4 +1,5 @@
 import all_modules from './all_modules.js';
+import { SHARE_IMAGE } from './siteImages.js';
 
 const team = async function(req,res) {
     req.params.module = "staff";
@@ -8,7 +9,7 @@ const team = async function(req,res) {
         futureEvents: await all_modules.futureEvents(req,res),
         footerBlogs: await all_modules.footerBlogs(req, res),
         meta: {
-            img: "https://res.cloudinary.com/miscellaneous/image/upload/v1728680792/dedicatedparents/meta-image.png"
+            img: SHARE_IMAGE
         }
     }
 };

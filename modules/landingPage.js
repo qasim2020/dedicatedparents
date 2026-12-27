@@ -1,4 +1,5 @@
 import all_modules from './all_modules.js';
+import { SHARE_IMAGE } from './siteImages.js';
 
 const landingPage = async function(req, res) {
     req.params.module = req.query.lang || "en";
@@ -13,7 +14,7 @@ const landingPage = async function(req, res) {
         footerBlogs: await all_modules.footerBlogs(req, res),
         twoBlogs: await all_modules.twoBlogs(req,res),
         meta: {
-            img: "https://res.cloudinary.com/miscellaneous/image/upload/v1728680792/dedicatedparents/meta-image.png"
+            img: SHARE_IMAGE
         }
     };
     return output;
