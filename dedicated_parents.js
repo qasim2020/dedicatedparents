@@ -306,6 +306,7 @@ app.get('/events', async (req,res) => {
 app.get('/event/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await eventSingle(req,res);
+    if (res.headersSent) return; // Not found was already sent
     res.render('event', data);
 });
 
@@ -318,12 +319,14 @@ app.get('/team', async (req,res) => {
 app.get('/team-member/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await teamMember(req,res);
+    if (res.headersSent) return; // Not found was already sent
     res.render('team-member', data);
 });
 
 app.get('/cause/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await causeSingle(req,res);
+    if (res.headersSent) return; // Not found was already sent
     res.render('cause', data);
 });
 
@@ -342,6 +345,7 @@ app.get('/contact-us', async (req,res) => {
 app.get('/blog/:slug', async (req,res) => { 
     req.params.brand = "dedicated_parents";
     const data = await blogPost(req,res);
+    if (res.headersSent) return; // Not found was already sent
     res.render('blog', data);
 });
 
@@ -360,6 +364,7 @@ app.get('/pages', async (req,res) => {
 app.get('/page/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await page(req,res);
+    if (res.headersSent) return; // Not found was already sent
     res.render('page', data);
 });
 

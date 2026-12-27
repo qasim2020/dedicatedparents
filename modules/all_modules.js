@@ -68,6 +68,15 @@ const normalizeHomepageEvent = (event) => {
     };
 };
 
+// Blogs and pages share one collection. Fill in what a template needs when a post has no
+// image, and accept tags saved as a list as well as comma separated text.
+const DEFAULT_POST_IMAGE = 'https://res.cloudinary.com/miscellaneous/image/upload/v1693824932/dedicatedparents/pages-photos/help-and-support-at-dedicated-parents-banner.jpg';
+const normalizePost = (post) => ({
+    ...post,
+    bannerImg: post.bannerImg || DEFAULT_POST_IMAGE,
+    tags: Array.isArray(post.tags) ? post.tags.join(', ') : String(post.tags || ''),
+});
+
 const all_modules = {
     twoBlogs: async function (req, res) {
         const model = Blogs;
@@ -200,37 +209,26 @@ const all_modules = {
     blogPosts: async function(req,res) {
         const model = Blogs;
         let output = await model.find({visibility: "blog"}).sort({_id: -1}).lean();
-        output = output.map( val => {
-            val.number = val.bannerImg.split("/image/upload/")[1].split("/dedicatedparents/")[0];
-            val.imgSlug = val.bannerImg.split("/blogs-photos/")[1]
-            return val;
-        });
-        return output;
+        return output.map(normalizePost);
     },
 
     pages: async function(req,res) {
         const model = Blogs;
         let output = await model.find({visibility: "page"}).sort({_id: -1}).lean();
-        output = output.map( val => {
-            val.number = val.bannerImg.split("/image/upload/")[1].split("/dedicatedparents/")[0];
-            val.imgSlug = val.bannerImg.split("/pages-photos/")[1]
-            return val;
-        });
-        return output;
+        return output.map(normalizePost);
     },
 
     blog: async function(req,res) {
         const model = Blogs;
 
         // Find the current document based on the slug
-        let currentDocument = await model.findOne({ slug: req.params.slug }).lean();
+        let currentDocument = await model.findOne({ slug: req.params.slug, visibility: { $in: ['blog', 'page'] } }).lean();
 
         if (!currentDocument) {
             return res.status(404).json({ message: 'Document not found' });
         };
 
-        currentDocument.number = currentDocument.bannerImg.split("/image/upload/")[1].split("/dedicatedparents/")[0];
-        currentDocument.imgSlug = currentDocument.bannerImg.split("/blogs-photos/")[1];
+        currentDocument = normalizePost(currentDocument);
 
         // Find the next document (using _id for simplicity, assuming it's auto-incremented or timestamped)
         let nextDocument = await model.findOne({ 
@@ -265,14 +263,13 @@ const all_modules = {
         const model = Blogs;
 
         // Find the current document based on the slug
-        let currentDocument = await model.findOne({ slug: req.params.slug }).lean();
+        let currentDocument = await model.findOne({ slug: req.params.slug, visibility: { $in: ['blog', 'page'] } }).lean();
 
         if (!currentDocument) {
             return res.status(404).json({ message: 'Document not found' });
         };
 
-        currentDocument.number = currentDocument.bannerImg.split("/image/upload/")[1].split("/dedicatedparents/")[0];
-        currentDocument.imgSlug = currentDocument.bannerImg.split("/pages-photos/")[1];
+        currentDocument = normalizePost(currentDocument);
 
         // Find the next document (using _id for simplicity, assuming it's auto-incremented or timestamped)
         let nextDocument = await model.findOne({ 
