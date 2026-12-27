@@ -795,7 +795,7 @@ button.big-white:active {
   background-color: white;
 }
 
-/* One line of running text. The script adds a second copy of the list, so it runs without a gap. */
+/* One line of running text. The script repeats the list, so it runs without a gap. */
 .notice-bar {
   flex: 1 1 0;
   min-width: 0;
@@ -805,10 +805,8 @@ button.big-white:active {
 .notice-track {
   display: flex;
   width: max-content;
-  min-width: 100%;
 }
 .notice-track.is-running {
-  min-width: 200%;
   animation: notice-run 30s linear infinite;
 }
 .notice-bar:hover .notice-track,
@@ -817,21 +815,28 @@ button.big-white:active {
 }
 .notice-list {
   display: flex;
-  flex: 1 0 auto;
+  flex: 0 0 auto;
   margin: 0;
   padding: 0;
   list-style: none;
   white-space: nowrap;
 }
 .notice-list li {
-  padding: 0 60px 0 20px;
+  padding-left: 25px;
+  color: #232323;
+}
+.notice-list li::after {
+  content: "|";
+  margin-left: 25px;
+  color: #999999;
 }
 .notice-list a {
-  color: #232323;
+  color: #4d7345;
   font-weight: 600;
+  text-decoration: underline;
 }
 .notice-list a:hover {
-  color: #6b9262;
+  color: #232323;
 }
 @keyframes notice-run {
   to {
@@ -869,9 +874,10 @@ button.big-white:active {
 }
 
 @media (max-width: 767px) {
+  /* Only the close button, to leave room for the message */
   .u-cause-title {
-    padding: 0 12px 0 46px;
-    font-size: 12px;
+    width: 36px;
+    padding: 0;
   }
   .u-cause-title a.close-u-cause {
     width: 36px;

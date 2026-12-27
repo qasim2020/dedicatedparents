@@ -66,15 +66,27 @@ const startNoticeBar = () => {
 
     const PIXELS_PER_SECOND = 70;
     const list = track.querySelector(".notice-list");
-    const copy = list.cloneNode(true);
-    copy.setAttribute("aria-hidden", "true");
-    copy.querySelectorAll("a").forEach( link => link.tabIndex = -1 );
-    track.appendChild(copy);
-    track.classList.add("is-running");
+    let repeats = 0;
 
-    // Same speed for short and long texts
-    const setSpeed = () => track.style.animationDuration = `${list.offsetWidth / PIXELS_PER_SECOND}s`;
-    setSpeed();
-    $(window).on("load resize", setSpeed);
+    // The track holds two equal halves and moves by one half. Each half repeats the list
+    // until it is at least as wide as the bar, so there is never an empty gap.
+    const fillTrack = () => {
+        if (!list.offsetWidth) return; // Closed by the visitor
+        const needed = Math.ceil(track.parentElement.offsetWidth / list.offsetWidth);
+        track.style.animationDuration = `${needed * list.offsetWidth / PIXELS_PER_SECOND}s`;
+        if (needed === repeats) return;
+
+        repeats = needed;
+        while (list.nextElementSibling) list.nextElementSibling.remove();
+        for (let i = 1; i < repeats * 2; i++) {
+            const copy = list.cloneNode(true);
+            copy.setAttribute("aria-hidden", "true");
+            copy.querySelectorAll("a").forEach( link => link.tabIndex = -1 );
+            track.appendChild(copy);
+        }
+    };
+    fillTrack();
+    track.classList.add("is-running");
+    $(window).on("load resize", fillTrack);
 };
 startNoticeBar();

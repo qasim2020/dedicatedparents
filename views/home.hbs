@@ -24,13 +24,13 @@
                                     <div class="u-cause-wrapper">
                                         <span class="u-cause-title">
                                             <a href="#" class="close-u-cause" aria-label="Close updates"> <i class="fa fa-times"></i> </a>
-                                            OUR UPDATES
+                                            <span class="hidden-xs">OUR UPDATES</span>
                                         </span>
                                         <div class="notice-bar">
                                             <div class="notice-track">
                                                 <ul class="notice-list">
                                                     {{#each bannerItems}}
-                                                    <li>{{#if this.link}}<a href="{{this.link}}"{{#if this.isExternal}} target="_blank" rel="noopener"{{/if}}>{{this.text}}</a>{{else}}{{this.text}}{{/if}}{{#if this.note}} | {{this.note}}{{/if}}</li>
+                                                    <li>{{this.text}}{{#if this.link}} &middot; <a href="{{this.link}}"{{#if this.isExternal}} target="_blank" rel="noopener"{{/if}}>{{this.linkText}}</a>{{/if}}</li>
                                                     {{/each}}
                                                 </ul>
                                             </div>
