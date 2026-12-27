@@ -11,7 +11,8 @@ import dotenv from 'dotenv';
 import Members from './models/members.js';
 import Webinars from './models/webinars.js';
 import GiftPromotions from './models/giftPromotions.js';
-import { sendMemberEmail, renderMemberActionEmail, notifyNewApplication } from './services/memberMailerService.js';
+import { sendMemberEmail, renderMemberActionEmail } from './services/memberMailerService.js';
+import { notifyNewApplication } from './services/adminNoticeService.js';
 import {
     normalizeEmail,
     hashPassword,

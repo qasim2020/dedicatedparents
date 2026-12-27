@@ -1,5 +1,6 @@
 import sendEmailWithTemplate from './sendEmailWithTemplate.js';
 import Subscribers from '../models/subscribers.js';
+import { notifyNewSubscriber } from '../services/adminNoticeService.js';
 
 const verifyEmail = async function(req,res) {
 
@@ -16,6 +17,8 @@ const verifyEmail = async function(req,res) {
     });
 
     if (output != null) {
+        // Not awaited, so the visitor doesn't wait for it. It logs its own errors.
+        notifyNewSubscriber(output.toObject ? output.toObject() : output);
         // sendEmailWithTemplate(req.params.brand, 'welcome-email', output);
         return {
             brand: req.params.brand,

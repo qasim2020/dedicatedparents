@@ -3,6 +3,7 @@ import request from 'supertest';
 import { app } from '../dedicated_parents.js';
 import { visitorKey } from '../middleware/rateLimit.js';
 import Members from '../models/members.js';
+import Settings from '../models/settings.js';
 import Tickets from '../models/tickets.js';
 import Comments from '../models/comments.js';
 import { hashPassword } from '../services/memberAuthService.js';
@@ -86,6 +87,7 @@ describe('attempt limits', () => {
 
   it('counts the two contact form routes separately', async () => {
     jest.spyOn(Tickets, 'create').mockResolvedValue({ _id: '1' });
+    jest.spyOn(Settings, 'findOne').mockReturnValue({ lean: async () => null });
     delete process.env.CONTACT_EMAIL; // sending fails, which still counts as a send
     const ip = '203.0.113.14';
     const form = { firstName: 'A', lastName: 'B', email: 'a@b.com', message: 'Hi', comment: 'Hi' };

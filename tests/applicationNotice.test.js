@@ -63,7 +63,7 @@ describe('new membership application notice', () => {
     expect((await signup()).status).toBe(201);
   });
 
-  it('is skipped without CONTACT_EMAIL and for a refused signup', async () => {
+  it('is skipped without any address and for a refused signup', async () => {
     expect((await signup({ ...applicant, phone: '' })).status).toBe(400);
     delete process.env.CONTACT_EMAIL;
     expect((await signup()).status).toBe(201);

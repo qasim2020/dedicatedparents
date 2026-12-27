@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import request from 'supertest';
 import nodemailer from 'nodemailer';
 import { app } from '../dedicated_parents.js';
+import Settings from '../models/settings.js';
 import Themes from '../models/themes.js';
 import Subscribers from '../models/subscribers.js';
 import Newsletters from '../models/newsletters.js';
@@ -24,6 +25,7 @@ beforeEach(() => {
   sendMail = jest.fn().mockResolvedValue({ accepted: ['ok'] });
   createTransport = jest.spyOn(nodemailer, 'createTransport').mockReturnValue({ sendMail });
   jest.spyOn(Themes, 'findOne').mockReturnValue(lean(null));
+  jest.spyOn(Settings, 'findOne').mockReturnValue(lean(null));
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.spyOn(console, 'log').mockImplementation(() => {});
 });
@@ -56,13 +58,21 @@ describe('POST /sendMsgToEmail', () => {
     expect(sendMail.mock.calls[0][0].replyTo).toBeUndefined();
   });
 
+  it('goes to each address in the admin settings, and works when one of them fails', async () => {
+    Settings.findOne.mockReturnValue(lean({ ticketEmails: ['a@example.com', 'B@example.com', 'b@example.com', 'not an email'] }));
+    sendMail.mockImplementation(async ({ to }) => { if (to === 'a@example.com') throw new Error('refused'); });
+    const response = await request(app).post('/sendMsgToEmail').send(form);
+    expect(response.status).toBe(200);
+    expect(sendMail.mock.calls.map(([mail]) => mail.to)).toEqual(['a@example.com', 'b@example.com']);
+  });
+
   it('ignores any recipient or subject in the request and escapes HTML', async () => {
     const response = await request(app).post('/sendMsgToEmail')
       .send({ ...form, toEmail: 'victim@example.com', msgSubject: 'spam', msgText: 'spam' });
     expect(response.status).toBe(200);
     const mail = sendMail.mock.calls[0][0];
     expect(mail.to).toBe('owner@example.com');
-    expect(mail.subject).toBe('dedicatedparents.org - new ticket created');
+    expect(mail.subject).toBe('New message from Sara Khan');
     expect(mail.replyTo).toBe('sara@example.com');
     expect(mail.html).toContain('Hi &lt;b&gt;there&lt;/b&gt;');
     expect(mail.html).not.toContain('spam');
@@ -111,5 +121,20 @@ describe('POST /subscribe', () => {
   it('verifies "+" addresses from an unencoded link', async () => {
     await request(app).get('/verifyEmail/n?email=sara+news@example.com&uniqueCode=abc123');
     expect(Subscribers.findOneAndUpdate.mock.calls[0][0]).toMatchObject({ email: 'sara+news@example.com', _id: 'abc123' });
+  });
+
+  it('tells the owner once a subscriber confirms, not before', async () => {
+    const notices = () => sendMail.mock.calls.filter(([mail]) => mail.to === 'owner@example.com');
+    await request(app).post('/subscribe').type('form').send({ ...person, email: 'sara@example.com' });
+    expect(notices()).toHaveLength(0);
+    Subscribers.findOneAndUpdate.mockResolvedValue({ ...person, email: 'sara@example.com' });
+    await request(app).get('/verifyEmail/n?email=sara@example.com&uniqueCode=abc123');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(notices()).toHaveLength(1);
+    expect(notices()[0][0].subject).toBe('New newsletter subscriber: Sara Khan');
+    Subscribers.findOneAndUpdate.mockResolvedValue(null);
+    await request(app).get('/verifyEmail/n?email=sara@example.com&uniqueCode=abc123');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(notices()).toHaveLength(1);
   });
 });
