@@ -7,7 +7,7 @@ import Events from '../models/events.js';
 import Team from '../models/team.js';
 import { DEFAULT_POST_IMAGE } from './siteImages.js';
 import { addCommentCounts } from './getComments.js';
-import { parseEventDate, hasEventEnded } from './eventTime.js';
+import { parseEventDate, hasEventEnded, formatDay, formatEventDate, formatEventTime } from './eventTime.js';
 import { toHtml, toExcerpt, toPercent } from './contentText.js';
 
 let getObjectId = function(val) {
@@ -91,6 +91,7 @@ const normalizeHomepageEvent = (event) => {
         summary: event?.summary || event?.excerpt || '',
         date: event?.date || (parsedDate ? parsedDate.toISOString() : ''),
         parsedDate,
+        dateText: formatEventDate(event),
         featuredResolved: isFeaturedEvent(event),
     };
 };
@@ -391,17 +392,13 @@ const all_modules = {
         currentDocument.summary = currentDocument.summary || currentDocument.excerpt || '';
 
         // CMS stores dates as eventDate/eventEndDate; the view expects date + formatted strings.
-        const formatDMY = (value) => {
-            const d = value instanceof Date ? value : new Date(value);
-            if (Number.isNaN(d.getTime())) return '';
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}`;
-        };
         const eventDate = parseEventDate(currentDocument);
         const endDateValue = currentDocument.eventEndDate || currentDocument.endDate || null;
         currentDocument.date = eventDate || currentDocument.date || '';
-        currentDocument.dateFormatted = eventDate ? formatDMY(eventDate) : '';
-        currentDocument.endDateFormatted = endDateValue ? formatDMY(endDateValue) : '';
+        currentDocument.dateFormatted = formatDay(eventDate);
+        currentDocument.endDateFormatted = formatDay(endDateValue);
+        if (currentDocument.endDateFormatted === currentDocument.dateFormatted) currentDocument.endDateFormatted = '';
+        currentDocument.time = currentDocument.time || formatEventTime(currentDocument);
 
         // Find the next document (using _id for simplicity, assuming it's auto-incremented or timestamped)
         let nextDocument = await model.findOne({ _id: { $gt: currentDocument._id } }).sort({ _id: 1 }).lean();

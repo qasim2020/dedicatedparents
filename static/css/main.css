@@ -1407,12 +1407,13 @@ a.flex-prev {
 }
 .event-list .event-content p {
   margin-bottom: 9px;
+  overflow-wrap: anywhere;
 }
 .event-list .event-content .event-location span,
 .event-list .event-content .event-time span {
-  display: block;
+  display: flex;
+  align-items: center;
   margin-top: 10px;
-  margin-right: 40px;
 }
 .event-list .event-content .event-location span i,
 .event-list .event-content .event-time span i {
@@ -1422,13 +1423,7 @@ a.flex-prev {
   text-align: center;
   line-height: 32px;
   margin-right: 10px;
-}
-.event-list .event-content .event-location {
-  overflow: hidden;
-  float: left;
-}
-.event-list .event-content .event-time {
-  overflow: hidden;
+  flex-shrink: 0;
 }
 @media (max-width: 768px) {
   .event-list {
@@ -1439,15 +1434,6 @@ a.flex-prev {
     width: 100%;
     flex: 0 0 auto;
     height: 240px;
-  }
-  .event-list .event-content .event-location,
-  .event-list .event-content .event-time {
-    float: none;
-    display: block;
-  }
-  .event-list .event-content .event-location span,
-  .event-list .event-content .event-time span {
-    display: block;
   }
 }
 

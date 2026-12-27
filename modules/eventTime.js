@@ -6,6 +6,33 @@ const toDate = (value) => {
 
 export const parseEventDate = (event) => toDate(event?.eventDate || event?.date || event?.newDate);
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export const formatDay = (value) => {
+    const date = toDate(value);
+    return date ? `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}` : '';
+};
+
+const formatClock = (date) => [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
+
+// Start and end time, e.g. "15:45 \u2013 17:00". Empty for older events, whose dates hold no time.
+export const formatEventTime = (event) => {
+    const start = toDate(event?.eventDate);
+    if (!start || formatClock(start) === '00:00') return '';
+    const end = toDate(event?.eventEndDate);
+    return end && end > start ? `${formatClock(start)} \u2013 ${formatClock(end)}` : formatClock(start);
+};
+
+// One readable line: "19 Dec 2026, 15:45 \u2013 17:00", or "12 Sep 2026 \u2013 24 Oct 2026" for several days.
+export const formatEventDate = (event) => {
+    const day = formatDay(parseEventDate(event));
+    if (!day) return String(event?.date || '');
+    const start = parseEventDate(event);
+    const end = toDate(event?.eventEndDate || event?.endDate);
+    if (end && end > start && formatDay(end) !== day) return `${day} \u2013 ${formatDay(end)}`;
+    return [day, formatEventTime(event)].filter(Boolean).join(', ');
+};
+
 // When an event is over: its end time, or the end of its day when no usable end time is set.
 export const getEventEnd = (event) => {
     const start = parseEventDate(event);
