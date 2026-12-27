@@ -207,6 +207,15 @@ hbs.registerHelper('cloudinaryFullWidth', (url) => {
     return url.replace('/upload/', `/upload/${size}/q_auto:good,f_auto/`);
 });
 
+// Event images in the homepage slider and on the event page. They are often posters with small
+// text, so they are twice as wide as the space they fill and lightly compressed.
+hbs.registerHelper('cloudinaryEvent', (url) => {
+    if (!url || typeof url !== 'string') {
+        return '';
+    }
+    return url.replace('/upload/', '/upload/w_1540,h_1101,c_lpad,q_auto:best,f_auto/');
+});
+
 hbs.registerHelper('eq', (a, b) => a === b);
 
 // Joins the given texts into one plain description for search results and share previews.
@@ -489,9 +498,16 @@ app.post('/members/login', loginLimiter, async (req, res) => {
     }
 });
 
+// People apply for membership in this Google form. Every "Become a member" and "Apply for
+// membership" link points to /members/signup, so the address is only needed here.
+const MEMBERSHIP_FORM_URL = 'https://forms.gle/BrmNE4c452D2FcwD9';
+
 app.get('/members/signup', async (req, res) => {
-    const common = memberPageDefaults();
     const inviteToken = String(req.query.token || '').trim();
+    // Members invited from the admin still set their password on our own page
+    if (!inviteToken) return res.redirect(MEMBERSHIP_FORM_URL);
+
+    const common = memberPageDefaults();
     let inviteMember = null;
     let inviteError = '';
 
