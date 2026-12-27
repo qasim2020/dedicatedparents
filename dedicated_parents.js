@@ -11,7 +11,7 @@ import dotenv from 'dotenv';
 import Members from './models/members.js';
 import Webinars from './models/webinars.js';
 import GiftPromotions from './models/giftPromotions.js';
-import { sendMemberEmail, renderMemberActionEmail } from './services/memberMailerService.js';
+import { sendMemberEmail, renderMemberActionEmail, notifyNewApplication } from './services/memberMailerService.js';
 import {
     normalizeEmail,
     hashPassword,
@@ -594,6 +594,9 @@ app.post('/members/signup', signupLimiter, async (req, res) => {
             verificationToken: hashToken(verificationTokenRaw),
             verificationTokenExpiresAt: tokenExpiry(48),
         });
+
+        // Not awaited, so the applicant doesn't wait for it. It logs its own errors.
+        notifyNewApplication({ name, email, phone });
 
         const verifyUrl = `${getBaseWebsiteUrl(req)}/members/verify-email?token=${encodeURIComponent(verificationTokenRaw)}`;
         try {

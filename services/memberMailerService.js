@@ -167,7 +167,33 @@ async function sendMemberEmail({ to, subject, html }) {
   await transporter.sendMail({ from, to, subject, html });
 }
 
+// Tells the site owner about a new membership application. Never throws: the applicant's
+// signup must not depend on it.
+async function notifyNewApplication({ name, email, phone }) {
+  const to = process.env.CONTACT_EMAIL;
+  if (!to) return;
+
+  const adminUrl = (process.env.ADMIN_URL || '').replace(/\/$/, '');
+  const membersUrl = escapeHtml(`${adminUrl}/members`);
+  try {
+    await sendMemberEmail({
+      to,
+      subject: 'dedicatedparents.org - new membership application',
+      html: [
+        '<p>Someone has applied for membership on dedicatedparents.org.</p>',
+        `<p>Name: ${escapeHtml(name)}<br>`,
+        `Email: ${escapeHtml(email)} (not confirmed yet)<br>`,
+        `Phone: ${escapeHtml(phone)}</p>`,
+        adminUrl ? `<p><a href="${membersUrl}">Open the members page to approve</a><br>${membersUrl}</p>` : '',
+      ].join('\n'),
+    });
+  } catch (error) {
+    console.error('Failed to send the new membership application notice:', error);
+  }
+}
+
 export {
+  notifyNewApplication,
   renderMemberActionEmail,
   sendMemberEmail,
 };
