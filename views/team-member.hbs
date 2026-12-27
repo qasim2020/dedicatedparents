@@ -25,9 +25,11 @@
 			<div class="row">
 				<div class="col-md-8">
 					<div class="member-single">
+						{{#if staff.current.imageSrc}}
 						<div class="member-image">
 							<img src="{{cloudinaryTransformation staff.current.imageSrc 365 770}}" alt="">
 						</div> <!-- /.member-image -->
+						{{/if}}
 						<div class="member-content">
 							<div class="member-header">
 								<div class="pull-left">
@@ -50,7 +52,7 @@
 								</ul>
 								<div class="clearfix"></div>
 							</div>
-							<p>{{staff.current.detail}}</p>
+							{{{staff.current.detailHtml}}}
 						</div>
 					</div> <!-- /.member-single -->
 					<div class="row">

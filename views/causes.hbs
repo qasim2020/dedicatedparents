@@ -25,10 +25,13 @@
 				<div class="col-md-8">
 					{{#each causes}}
 					<div class="cause-list">
+						{{#if this.bannerImg}}
 						<div class="cause-thumb">
 							<img src="{{cloudinaryTransformation this.bannerImg 300 300 "fill"}}" alt="">
 						</div> <!-- /.cause-thumb -->
+						{{/if}}
 						<div class="cause-content">
+							{{#if this.hasProgress}}
 							<div class="cause-holder-list clearfix">
 								<div class="progress">
 									<div class="progress-bar" role="progressbar" aria-valuenow="{{this.percent}}" aria-valuemin="0" aria-valuemax="100" style="width: {{this.percent}}%;"></div>
@@ -36,6 +39,7 @@
 								<span class="raised pull-left">{{this.raised}}</span>
 								<span class="goal pull-right">{{this.target}}</span>
 							</div>
+							{{/if}}
 							<h4 class="cause-title"><a href="/cause/{{this.slug}}">{{this.title}}</a></h4>
 							<p>{{this.summary}}</p>
 							<a href="/cause/{{this.slug}}" class="read-more">Read More &rarr;</a>

@@ -1,7 +1,7 @@
 const MAX_LENGTH = 200;
 const ENTITIES = { nbsp: ' ', amp: '&', quot: '"', lt: '<', gt: '>', '#39': "'", rsquo: '\u2019', lsquo: '\u2018', ldquo: '\u201c', rdquo: '\u201d', ndash: '\u2013', mdash: '\u2014' };
 
-const toPlainText = (html) => String(html || '')
+export const toPlainText = (html) => String(html || '')
     .replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
     .replace(/<\/?(a|b|strong|em|i|u|span)(\s[^>]*)?>/gi, '')
     .replace(/<[^>]+>/g, ' ')

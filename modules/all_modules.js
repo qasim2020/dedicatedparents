@@ -7,6 +7,8 @@ import Events from '../models/events.js';
 import Team from '../models/team.js';
 import { DEFAULT_POST_IMAGE } from './siteImages.js';
 import { addCommentCounts } from './getComments.js';
+import { parseEventDate, hasEventEnded } from './eventTime.js';
+import { toHtml, toExcerpt, toPercent } from './contentText.js';
 
 let getObjectId = function(val) {
     return mongoose.Types.ObjectId(val);
@@ -37,13 +39,36 @@ const resolveTeamImage = (member) => {
     return '';
 };
 
-const parseEventDate = (event) => {
-    const value = event?.eventDate || event?.date || event?.newDate || null;
-    if (!value) return null;
+// Fill in the texts the team pages show. The second name of each pair was used by older admin saves.
+const normalizeMember = (member) => {
+    const detail = member.detail ?? member.bio ?? '';
+    return {
+        ...member,
+        title: member.title ?? member.name ?? '',
+        detail,
+        detailHtml: toHtml(detail),
+        excerpt: toExcerpt(detail),
+        imageSrc: resolveTeamImage(member),
+    };
+};
 
-    const parsed = value instanceof Date ? value : new Date(value);
-    if (Number.isNaN(parsed.getTime())) return null;
-    return parsed;
+const normalizeCause = (cause) => {
+    const bannerImg = cause.coverImageUrl || cause.bannerImg || '';
+    const isLegacyImage = bannerImg.includes('/image/upload/') && bannerImg.includes('/causes-photos/');
+    const raised = cause.raised ?? (cause.raisedAmount || '');
+    const target = cause.target ?? (cause.goalAmount || '');
+    return {
+        ...cause,
+        bannerImg,
+        number: isLegacyImage ? bannerImg.split('/image/upload/')[1].split('/dedicatedparents/')[0] : '',
+        imgSlug: isLegacyImage ? bannerImg.split('/causes-photos/')[1] : '',
+        summary: cause.summary ?? cause.excerpt ?? '',
+        detail: cause.detail ?? cause.content ?? '',
+        raised,
+        target,
+        percent: toPercent(cause.percent),
+        hasProgress: Boolean(raised || target),
+    };
 };
 
 const isFeaturedEvent = (event) => {
@@ -109,35 +134,8 @@ const all_modules = {
 
     causes: async function (req, res) {
         const model = Causes;
-        let output = await model.find().lean();
-        output = output.map(val => {
-            const sourceImage = val.coverImageUrl || val.bannerImg || '';
-            val.bannerImg = sourceImage;
-            if (sourceImage.includes('/image/upload/') && sourceImage.includes('/causes-photos/')) {
-                val.number = sourceImage.split('/image/upload/')[1].split('/dedicatedparents/')[0];
-                val.imgSlug = sourceImage.split('/causes-photos/')[1];
-            } else {
-                val.number = '';
-                val.imgSlug = '';
-            }
-            return val;
-        });
-        return output;
-    },
-
-    pastThreeEvents: async function (req, res) {
-
-        req.query = processQuery(req.query);
-        const model = Events;
-        const now = new Date();
-        const output = (await model.find().lean())
-            .map(normalizeHomepageEvent)
-            .filter((event) => event.featuredResolved && event.parsedDate && event.parsedDate < now)
-            .sort((a, b) => b.parsedDate.getTime() - a.parsedDate.getTime())
-            .slice(0, 3);
-
-        return output;
-
+        const output = await model.find().lean();
+        return output.map(normalizeCause);
     },
 
     futureThreeEvents: async function (req, res) {
@@ -147,7 +145,7 @@ const all_modules = {
         const now = new Date();
         const output = (await model.find().lean())
             .map(normalizeHomepageEvent)
-            .filter((event) => event.featuredResolved && event.parsedDate && event.parsedDate > now)
+            .filter((event) => event.featuredResolved && event.parsedDate && !hasEventEnded(event, now))
             .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime())
             .slice(0, 3);
 
@@ -161,7 +159,7 @@ const all_modules = {
         const now = new Date();
         const output = (await model.find().lean())
             .map(normalizeHomepageEvent)
-            .filter((event) => event.parsedDate && event.parsedDate < now)
+            .filter((event) => event.parsedDate && hasEventEnded(event, now))
             .sort((a, b) => b.parsedDate.getTime() - a.parsedDate.getTime());
 
         return output;
@@ -175,7 +173,7 @@ const all_modules = {
         const now = new Date();
         const output = (await model.find().lean())
             .map(normalizeHomepageEvent)
-            .filter((event) => event.parsedDate && event.parsedDate > now)
+            .filter((event) => event.parsedDate && !hasEventEnded(event, now))
             .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime());
 
         return output;
@@ -189,7 +187,7 @@ const all_modules = {
         const now = new Date();
         const output = (await model.find().lean())
             .map(normalizeHomepageEvent)
-            .filter((event) => event.parsedDate && event.parsedDate > now && event.featuredResolved)
+            .filter((event) => event.parsedDate && !hasEventEnded(event, now) && event.featuredResolved)
             .sort((a, b) => a.parsedDate.getTime() - b.parsedDate.getTime());
 
         return output;
@@ -199,12 +197,8 @@ const all_modules = {
     staffs: async function (req, res) {
         const model = Team;
         // Keep website team sequence consistent with dp-admin drag/drop ordering.
-        let output = await model.find().sort({ sortOrder: -1, createdAt: -1, _id: -1 }).lean();
-        output = output.map((member) => ({
-            ...member,
-            imageSrc: resolveTeamImage(member),
-        }));
-        return output;
+        const output = await model.find().sort({ sortOrder: -1, createdAt: -1, _id: -1 }).lean();
+        return output.map(normalizeMember);
     },
 
     blogPosts: async function(req,res) {
@@ -311,14 +305,7 @@ const all_modules = {
             return res.status(404).json({ message: 'Document not found' });
         };
 
-        currentDocument.bannerImg = currentDocument.coverImageUrl || currentDocument.bannerImg || '';
-        if (currentDocument.bannerImg.includes('/image/upload/') && currentDocument.bannerImg.includes('/causes-photos/')) {
-            currentDocument.number = currentDocument.bannerImg.split('/image/upload/')[1].split('/dedicatedparents/')[0];
-            currentDocument.imgSlug = currentDocument.bannerImg.split('/causes-photos/')[1];
-        } else {
-            currentDocument.number = '';
-            currentDocument.imgSlug = '';
-        }
+        currentDocument = normalizeCause(currentDocument);
 
         // Find the next document (using _id for simplicity, assuming it's auto-incremented or timestamped)
         let nextDocument = await model.findOne({ _id: { $gt: currentDocument._id } }).sort({ _id: 1 }).lean();
@@ -375,7 +362,7 @@ const all_modules = {
             prevDocument = await model.findOne().sort({ _id: -1 }).lean();
         }
 
-        currentDocument.imageSrc = resolveTeamImage(currentDocument);
+        currentDocument = normalizeMember(currentDocument);
 
         // Return the current, next, and previous documents
         return {

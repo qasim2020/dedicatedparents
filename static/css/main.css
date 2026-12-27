@@ -936,6 +936,35 @@ a.flex-prev {
   }
 }
 
+/* No upcoming events: the signup form takes the full width in one row */
+@media (min-width: 768px) {
+  .no-slides .subscribe-form {
+    padding: 35px 40px;
+  }
+  .no-slides .subscribe-intro {
+    text-align: center;
+  }
+  .no-slides .subscribe-form h3.widget-title {
+    margin-bottom: 15px;
+  }
+  .no-slides .subscribe-form p {
+    margin-bottom: 10px;
+  }
+  .no-slides .subscribe-form form {
+    display: flex;
+    align-items: flex-end;
+  }
+  .no-slides .subscribe-form fieldset {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-right: 20px;
+  }
+  .no-slides .subscribe-form fieldset:last-child {
+    flex: 0 0 auto;
+    margin-right: 0;
+  }
+}
+
 .services-header {
   text-align: center;
   margin-bottom: 10px;
@@ -1505,6 +1534,21 @@ a.flex-prev {
     width: auto;
     display: block;
   }
+}
+
+/* Shown for a team member without a photo */
+.no-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: #dddddd;
+  color: white;
+  font-size: 120px;
+}
+.testi-tabs .no-photo {
+  font-size: 36px;
 }
 
 .member-content {

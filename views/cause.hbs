@@ -25,17 +25,22 @@
 			<div class="row">
 				<div class="col-md-8">
 					<div class="cause-single">
+						{{#if cause.current.bannerImg}}
 						<div class="cause-image">
 							<img src="{{cloudinaryFullWidth cause.current.bannerImg}}" alt="">
+							{{#if (firstOf cause.current.date cause.current.author cause.current.target)}}
 							<div class="cause-overlay hidden-xs">
 								<div class="overlay-inner">
-									<span class="meta-date"><i class="fa fa-calendar-o"></i>{{cause.current.date}}</span>
-									<span class="meta-author"><i class="fa fa-user"></i>{{cause.current.author}}</span>
-									<span class="price">Target: <br> {{cause.current.target}}</span>
+									{{#if cause.current.date}}<span class="meta-date"><i class="fa fa-calendar-o"></i>{{cause.current.date}}</span>{{/if}}
+									{{#if cause.current.author}}<span class="meta-author"><i class="fa fa-user"></i>{{cause.current.author}}</span>{{/if}}
+									{{#if cause.current.target}}<span class="price">Target: <br> {{cause.current.target}}</span>{{/if}}
 								</div>
 							</div> <!-- /.cause-overlay -->
+							{{/if}}
 						</div> <!-- /.cause-image -->
+						{{/if}}
 						<div class="cause-content">
+							{{#if cause.current.hasProgress}}
 							<div class="cause-holder-list clearfix">
 								<div class="progress">
 									<div class="progress-bar" role="progressbar" aria-valuenow="{{cause.current.percent}}" aria-valuemin="0" aria-valuemax="100" style="width: {{cause.current.percent}}%;"></div>
@@ -43,7 +48,8 @@
 								<span class="raised pull-left">{{cause.current.raised}}</span>
 								<span class="goal pull-right">{{cause.current.target}}</span>
 							</div> <!-- /.cause-holder-list -->
-								<span class="meta-cause visible-xs">{{cause.current.date}} by {{cause.current.author}}</span>
+							{{/if}}
+								<span class="meta-cause visible-xs">{{cause.current.date}}{{#if cause.current.author}} by {{cause.current.author}}{{/if}}</span>
 								<h3 class="cause-title">{{cause.current.title}}</h3>
 								{{{cause.current.detail}}}
 						</div> <!-- /.cause-content -->
