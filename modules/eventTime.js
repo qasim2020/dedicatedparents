@@ -15,11 +15,17 @@ export const formatDay = (value) => {
 
 const formatClock = (date) => [date.getHours(), date.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
 
-// Start and end time, e.g. "15:45 \u2013 17:00". Empty for older events, whose dates hold no time.
+// An evening that ends after midnight still counts as one day.
+const LONGEST_EVENING = 12 * 60 * 60 * 1000;
+const lastsSeveralDays = (start, end) => formatDay(end) !== formatDay(start) && end - start > LONGEST_EVENING;
+
+// Start and end time, e.g. "15:45 \u2013 17:00". Empty for older events, whose dates hold no time,
+// and for events over several days, where "21:17 \u2013 12:00" would mean nothing.
 export const formatEventTime = (event) => {
     const start = toDate(event?.eventDate);
     if (!start || formatClock(start) === '00:00') return '';
     const end = toDate(event?.eventEndDate);
+    if (end && lastsSeveralDays(start, end)) return '';
     return end && end > start ? `${formatClock(start)} \u2013 ${formatClock(end)}` : formatClock(start);
 };
 

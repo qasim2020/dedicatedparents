@@ -1,4 +1,4 @@
-import { hasEventEnded, formatEventDate } from '../modules/eventTime.js';
+import { hasEventEnded, formatEventDate, formatEventTime } from '../modules/eventTime.js';
 
 const now = new Date(2026, 11, 27, 18, 0);
 
@@ -35,5 +35,23 @@ describe('formatEventDate', () => {
     expect(formatEventDate({ date: '1 May  2026' })).toBe('1 May 2026');
     expect(formatEventDate({ eventDate: new Date(2026, 3, 19) })).toBe('19 Apr 2026');
     expect(formatEventDate({ date: 'Every Friday' })).toBe('Every Friday');
+  });
+});
+
+describe('formatEventTime', () => {
+  const time = (start, end) => formatEventTime({ eventDate: new Date(start), eventEndDate: end && new Date(end) });
+
+  it('shows the time of an event on one day', () => {
+    expect(time('2026-12-19T15:45', '2026-12-19T17:00')).toBe('15:45 \u2013 17:00');
+    expect(time('2026-12-19T15:45')).toBe('15:45');
+  });
+
+  it('hides it for an event over several days', () => {
+    expect(time('2026-12-27T21:17', '2027-01-31T12:00')).toBe('');
+    expect(time('2026-12-27T10:00', '2026-12-28T09:00')).toBe('');
+  });
+
+  it('keeps it for an evening that ends after midnight', () => {
+    expect(time('2026-12-31T20:00', '2027-01-01T01:00')).toBe('20:00 \u2013 01:00');
   });
 });
