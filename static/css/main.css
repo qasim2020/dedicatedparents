@@ -790,47 +790,62 @@ button.big-white:active {
 }
 
 .u-cause-wrapper {
+  display: flex;
   margin-top: 30px;
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-  min-width: 100%;
-}
-
-.u-cause {
-  float: left;
-  width: 100%;
-  min-width: 100%;
-  height: 46px;
-  margin-top: -46px;
-  line-height: 46px;
-  position: relative;
-  z-index: 8;
-  padding: 0 20px;
-  margin-left: 170px;
   background-color: white;
 }
-.u-cause dl {
-  line-height: 3.1;
-  display: block;
+
+/* One line of running text. The script adds a second copy of the list, so it runs without a gap. */
+.notice-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 46px;
+}
+.notice-track {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+}
+.notice-track.is-running {
+  min-width: 200%;
+  animation: notice-run 30s linear infinite;
+}
+.notice-bar:hover .notice-track,
+.notice-bar:focus-within .notice-track {
+  animation-play-state: paused;
+}
+.notice-list {
+  display: flex;
+  flex: 1 0 auto;
   margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
 }
-.u-cause dd {
-  display: block;
-  float: left;
-  margin: 0 60px;
-  padding: 0 10px;
+.notice-list li {
+  padding: 0 60px 0 20px;
 }
-.u-cause dd a {
+.notice-list a {
   color: #232323;
   font-weight: 600;
 }
-.u-cause dd a:hover {
+.notice-list a:hover {
   color: #6b9262;
+}
+@keyframes notice-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notice-bar {
+    overflow-x: auto;
+  }
 }
 
 .u-cause-title {
-  display: inline-block;
+  flex: 0 0 auto;
   margin: 0;
   text-transform: uppercase;
   line-height: 46px;
@@ -851,6 +866,16 @@ button.big-white:active {
   line-height: 46px;
   top: 0;
   left: 0;
+}
+
+@media (max-width: 767px) {
+  .u-cause-title {
+    padding: 0 12px 0 46px;
+    font-size: 12px;
+  }
+  .u-cause-title a.close-u-cause {
+    width: 36px;
+  }
 }
 
 .slider-wrapper {

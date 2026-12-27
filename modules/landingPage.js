@@ -1,10 +1,13 @@
 import all_modules from './all_modules.js';
 import { SHARE_IMAGE } from './siteImages.js';
+import { getBannerItems } from './notices.js';
 
 const landingPage = async function(req, res) {
     req.params.module = req.query.lang || "en";
+    const futureThreeEvents = await all_modules.futureThreeEvents(req,res);
     let output = {
-        futureThreeEvents: await all_modules.futureThreeEvents(req,res),
+        bannerItems: await getBannerItems(futureThreeEvents),
+        futureThreeEvents,
         futureEvents: await all_modules.futureFeaturedEvents(req,res),
         staffs: await all_modules.staffs(req,res), 
         causes: await all_modules.causes(req,res),

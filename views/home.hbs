@@ -20,33 +20,24 @@
                         <div class="top-content">
                             <div class="row">
                                 <div class="col-md-12">
-                                    <div class="u-cause-wrapper hidden-xs">
+                                    {{#if bannerItems}}
+                                    <div class="u-cause-wrapper">
                                         <span class="u-cause-title">
-                                            <a href="#" class="close-u-cause"> <i class="fa fa-times"></i> </a> 
-                                            OUR UPDATES 
+                                            <a href="#" class="close-u-cause" aria-label="Close updates"> <i class="fa fa-times"></i> </a>
+                                            OUR UPDATES
                                         </span>
-                                        <div class="u-cause clearfix">
-                                            <dl class="inner-carousel clearfix">
-                                                {{#each causes}}
-                                                <dt></dt>
-                                                <dd>
-                                                    <a href="/cause/{{this.slug}}">{{this.title}}</a> |
-                                                    {{this.summary}}
-                                                </dd>
-                                                {{/each}}
-                                                {{#each futureThreeEvents}}
-                                                <dt></dt>
-                                                <dd>
-                                                    <a href="/event/{{this.slug}}">{{this.title}}</a> | 
-                                                    {{this.summary}}
-                                                </dd>
-                                                {{/each}}
-                                            </dl>
-                                            <!-- /.inner-carousel -->
+                                        <div class="notice-bar">
+                                            <div class="notice-track">
+                                                <ul class="notice-list">
+                                                    {{#each bannerItems}}
+                                                    <li>{{#if this.link}}<a href="{{this.link}}"{{#if this.isExternal}} target="_blank" rel="noopener"{{/if}}>{{this.text}}</a>{{else}}{{this.text}}{{/if}}{{#if this.note}} | {{this.note}}{{/if}}</li>
+                                                    {{/each}}
+                                                </ul>
+                                            </div>
                                         </div>
-                                        <!-- /.u-cause -->
                                     </div>
                                     <!-- /.u-cause-wrapper -->
+                                    {{/if}}
                                 </div>
                                 <!-- /.col-md-12 -->
                             </div>

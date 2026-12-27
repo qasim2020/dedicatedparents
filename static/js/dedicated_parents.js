@@ -58,3 +58,23 @@ let myFuncs = {
 // events
 $("form").on("submit", e => e.preventDefault() );
 $("#send-button").on("click", myFuncs.verifyEmail );
+
+// Running text in the "Our updates" banner on the homepage
+const startNoticeBar = () => {
+    const track = document.querySelector(".notice-track");
+    if (!track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const PIXELS_PER_SECOND = 70;
+    const list = track.querySelector(".notice-list");
+    const copy = list.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.querySelectorAll("a").forEach( link => link.tabIndex = -1 );
+    track.appendChild(copy);
+    track.classList.add("is-running");
+
+    // Same speed for short and long texts
+    const setSpeed = () => track.style.animationDuration = `${list.offsetWidth / PIXELS_PER_SECOND}s`;
+    setSpeed();
+    $(window).on("load resize", setSpeed);
+};
+startNoticeBar();
