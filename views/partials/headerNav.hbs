@@ -9,6 +9,7 @@
                                     <li {{#if (matchValues 'staffs' active)}}class="active"{{/if}}><a href="/team">Our team</a></li>
                                     <li {{#if (matchValues 'causes' active)}}class="active"{{/if}}><a href="/causes">Causes</a></li>
                                     <li {{#if (matchValues 'blogs' active)}}class="active"{{/if}}><a href="/blogs">Blogs</a></li>
+                                    <li><a href="{{shopUrl}}">Shop</a></li>
                                     <li {{#if (matchValues 'page' active)}}class="active"{{/if}}>
                                         <a href="/pages">Pages</a>
                                         <ul>
@@ -108,7 +109,7 @@
                             <div class="container">
                                 <div class="inner-menu">
                                     <div class="row">
-                                        <div class="col-md-10 main-menu">
+                                        <div class="{{#if member.id}}col-md-12{{else}}col-md-10{{/if}} main-menu">
                                             <nav>
                                                 <ul class="sf-menu">
 <li {{#if (matchValues 'home' active)}}class="active"{{/if}}><a href="/">Home</a></li>
@@ -116,6 +117,7 @@
 <li {{#if (matchValues 'staffs' active)}}class="active"{{/if}}><a href="/team">Our team</a></li>
 <li {{#if (matchValues 'causes' active)}}class="active"{{/if}}><a href="/causes">Causes</a></li>
 <li {{#if (matchValues 'blogs' active)}}class="active"{{/if}}><a href="/blogs">Blogs</a></li>
+<li><a href="{{shopUrl}}">Shop</a></li>
 <li {{#if (matchValues 'page' active)}}class="active"{{/if}}>
 <a href="/pages">Pages</a>
 <ul>
@@ -140,10 +142,12 @@
                                             </nav>
                                         </div>
                                         <!-- /.main-menu -->
+                                        {{#unless member.id}}
                                         <div class="col-md-2 button-holder">
-                                            {{#unless member.id}}<a href="/members/signup" class="main-btn">Become a member</a>{{/unless}}
+                                            <a href="/members/signup" class="main-btn">Become a member</a>
                                         </div>
                                         <!-- /.col-md-2 -->
+                                        {{/unless}}
                                     </div>
                                     <!-- /.row -->
                                 </div>

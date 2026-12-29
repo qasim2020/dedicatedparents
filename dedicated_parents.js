@@ -260,10 +260,16 @@ app.use((req, res, next) => {
     next();
 });
 
+const SHOP_URL = 'https://shop.dedicatedparents.org';
+const BOOK_URL = `${SHOP_URL}/products/teentantrums`;
+const BOOK_AUTHOR_SLUG = /^meimona-majeed/i;
+
 app.use((req, res, next) => {
     // Used by the header partial for share previews. The query is left out: it can hold tokens.
     res.locals.pageUrl = `${getBaseWebsiteUrl(req)}${req.path}`;
     res.locals.shareImage = SHARE_IMAGE;
+    res.locals.shopUrl = SHOP_URL;
+    res.locals.bookUrl = BOOK_URL;
     next();
 });
 
@@ -350,6 +356,7 @@ app.get('/team-member/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await teamMember(req,res);
     if (res.headersSent) return; // Not found was already sent
+    data.isBookAuthor = BOOK_AUTHOR_SLUG.test(req.params.slug);
     res.render('team-member', data);
 });
 

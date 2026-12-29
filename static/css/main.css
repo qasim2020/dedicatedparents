@@ -1049,6 +1049,8 @@ a.flex-prev {
   font-size: 20px;
 }
 .member-promo a.main-btn,
+.book-promo a.main-btn,
+.author-book a.main-btn,
 .menu-wrapper .button-holder a.main-btn {
   display: inline-block;
   height: 36px;
@@ -1145,6 +1147,41 @@ a.flex-prev {
 @media (max-width: 480px) {
   .member-fees li {
     padding: 10px;
+  }
+}
+
+.book-promo {
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+}
+.book-cover {
+  flex: 0 0 150px;
+}
+.book-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.book-promo h3 {
+  margin: 0 0 5px 0;
+  font-size: 20px;
+}
+.book-promo .book-author {
+  color: #232323;
+}
+.book-promo p {
+  margin-bottom: 12px;
+}
+.author-book {
+  margin: 20px 0 0 0;
+}
+@media (max-width: 480px) {
+  .book-promo {
+    gap: 15px;
+  }
+  .book-cover {
+    flex-basis: 100px;
   }
 }
 
