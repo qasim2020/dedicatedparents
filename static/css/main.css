@@ -2863,6 +2863,10 @@ html[xmlns] .slides {
 }
 
 /* Texts written in the admin editor: pictures, tables, videos and lists */
+h1.page-title {
+  font-size: 22px;
+  line-height: 30px;
+}
 .editor-content img {
   max-width: 100%;
   height: auto;

@@ -55,6 +55,7 @@ import postComment from './modules/postComment.js';
 import createTicket from './modules/createTicket.js';
 import { SHARE_IMAGE } from './modules/siteImages.js';
 import shareText from './modules/shareText.js';
+import { articleData, buildSitemap, sitemapEntries, withoutRepeatedTitle } from './modules/seo.js';
 
 import sendErrorToTelegram from './modules/bot.js';
 
@@ -386,7 +387,21 @@ app.get('/blog/:slug', async (req,res) => {
     req.params.brand = "dedicated_parents";
     const data = await blogPost(req,res);
     if (res.headersSent) return; // Not found was already sent
+    const post = data.blog.current;
+    post.post = withoutRepeatedTitle(post.post, post.title);
+    // Pages can also be opened under /blog, so point search engines to the main address
+    data.canonicalUrl = `${getBaseWebsiteUrl(req)}/${post.visibility}/${post.slug}`;
+    data.articleData = articleData(post, data.canonicalUrl);
     res.render('blog', data);
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+    try {
+        res.type('application/xml').send(buildSitemap(getBaseWebsiteUrl(req), await sitemapEntries()));
+    } catch (error) {
+        console.error('Failed to build the sitemap:', error.message);
+        res.status(500).send('Failed to build the sitemap');
+    }
 });
 
 app.get('/blogs', async (req,res) => {

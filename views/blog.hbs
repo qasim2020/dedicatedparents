@@ -7,6 +7,8 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en"> <!--<![endif]-->
     <head>
         {{> header img=(cloudinaryTransformation blog.current.bannerImg 400 770) pageTitle=blog.current.title pageDescription=(shareText (firstOf blog.current.subtitle blog.current.post))}}
+        <link rel="canonical" href="{{canonicalUrl}}">
+        <script type="application/ld+json">{{{articleData}}}</script>
     </head>
     <body>
 	
@@ -16,10 +18,10 @@
 			
 			<div class="page-header">
 				<div class="row">
-					<div class="col-md-6 col-sm-6">
-						<h2 class="page-title">Blog</h2>
+					<div class="col-md-9 col-sm-9">
+						<h1 class="page-title">{{blog.current.title}}</h1>
 					</div> <!-- /.col-md-6 -->
-					<div class="col-md-6 col-sm-6 hidden-xs back-home">
+					<div class="col-md-3 col-sm-3 hidden-xs back-home">
 						<a href="/">&larr; Go back Home</a>
 					</div> <!-- /.col-md-6 -->
 				</div> <!-- /.row -->
@@ -30,7 +32,7 @@
 				<div class="col-md-8">
 					<div class="blog-single">
 						<div class="post-image">
-                            <img src="{{cloudinaryFullWidth blog.current.bannerImg}}" alt="">
+                            <img src="{{cloudinaryFullWidth blog.current.bannerImg}}" alt="{{blog.current.bannerAlt}}">
 							<div class="image-over">
                                 <span><i class="fa fa-user"></i>{{blog.current.author}}</span>
                                 <span><i class="fa fa-comments-o"></i>Comments <em>({{countComments}})</em></span>
