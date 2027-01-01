@@ -1,4 +1,4 @@
-import { toHtml, toExcerpt, toPercent } from '../modules/contentText.js';
+import { toHtml, toExcerpt } from '../modules/contentText.js';
 
 describe('toHtml', () => {
   it('turns plain text into paragraphs and keeps HTML as it is', () => {
@@ -13,11 +13,5 @@ describe('toExcerpt', () => {
     expect(toExcerpt(null)).toBe('');
     expect(toExcerpt('<p>Hello&nbsp;<b>there</b></p>')).toBe('Hello there');
     expect(toExcerpt('a'.repeat(200))).toBe(`${'a'.repeat(151)}...`);
-  });
-});
-
-describe('toPercent', () => {
-  it('is always a number from 0 to 100', () => {
-    expect(['14', undefined, 'abc', 250, -5].map(toPercent)).toEqual([14, 0, 0, 100, 0]);
   });
 });

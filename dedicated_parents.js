@@ -39,13 +39,11 @@ import {
 import landingPage from './modules/landingPage.js';
 import events from './modules/events.js';
 import team from './modules/team.js';
-import causes from './modules/causes.js';
 import blogs from './modules/blogs.js';
 import pages from './modules/pages.js';
 import contactUs from './modules/contactUs.js';
 import blogPost from './modules/blogPost.js';
 import page from './modules/page.js';
-import causeSingle from './modules/causeSingle.js';
 import teamMember from './modules/teamMember.js';
 import { sendMsgToEmail } from './modules/sendMsgToEmail.js';
 import subscribe from './modules/subscribe.js';
@@ -361,18 +359,8 @@ app.get('/team-member/:slug', async (req,res) => {
     res.render('team-member', data);
 });
 
-app.get('/cause/:slug', async (req,res) => {
-    req.params.brand = "dedicated_parents";
-    const data = await causeSingle(req,res);
-    if (res.headersSent) return; // Not found was already sent
-    res.render('cause', data);
-});
-
-app.get('/causes', async (req,res) => {
-    req.params.brand = "dedicated_parents";
-    const data = await causes(req,res);
-    res.render('causes', data);
-});
+// The Causes section was removed. Old shared links go to the homepage.
+app.get(['/causes', '/cause/:slug'], (req, res) => res.redirect(301, '/'));
 
 // The Volunteering page links here. Volunteers get in touch through the contact form.
 app.get('/volunteer', (req, res) => res.redirect('/contact-us'));

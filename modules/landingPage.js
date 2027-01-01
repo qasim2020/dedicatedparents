@@ -10,7 +10,6 @@ const landingPage = async function(req, res) {
         futureThreeEvents,
         futureEvents: await all_modules.futureFeaturedEvents(req,res),
         staffs: await all_modules.staffs(req,res), 
-        causes: await all_modules.causes(req,res),
         gallery: await all_modules.gallery(req,res), 
         threePages: await all_modules.threePages(req,res),
         footerBlogs: await all_modules.footerBlogs(req, res),

@@ -2,13 +2,12 @@ import mongoose from 'mongoose';
 import qpm from 'query-params-mongo';
 import Blogs from '../models/blogs.js';
 import Gallery from '../models/gallery.js';
-import Causes from '../models/causes.js';
 import Events from '../models/events.js';
 import Team from '../models/team.js';
 import { DEFAULT_POST_IMAGE } from './siteImages.js';
 import { addCommentCounts } from './getComments.js';
 import { parseEventDate, hasEventEnded, formatDay, formatEventDate, formatEventTime } from './eventTime.js';
-import { toHtml, toExcerpt, toPercent } from './contentText.js';
+import { toHtml, toExcerpt } from './contentText.js';
 
 let getObjectId = function(val) {
     return mongoose.Types.ObjectId(val);
@@ -49,25 +48,6 @@ const normalizeMember = (member) => {
         detailHtml: toHtml(detail),
         excerpt: toExcerpt(detail),
         imageSrc: resolveTeamImage(member),
-    };
-};
-
-const normalizeCause = (cause) => {
-    const bannerImg = cause.coverImageUrl || cause.bannerImg || '';
-    const isLegacyImage = bannerImg.includes('/image/upload/') && bannerImg.includes('/causes-photos/');
-    const raised = cause.raised ?? (cause.raisedAmount || '');
-    const target = cause.target ?? (cause.goalAmount || '');
-    return {
-        ...cause,
-        bannerImg,
-        number: isLegacyImage ? bannerImg.split('/image/upload/')[1].split('/dedicatedparents/')[0] : '',
-        imgSlug: isLegacyImage ? bannerImg.split('/causes-photos/')[1] : '',
-        summary: cause.summary ?? cause.excerpt ?? '',
-        detail: cause.detail ?? cause.content ?? '',
-        raised,
-        target,
-        percent: toPercent(cause.percent),
-        hasProgress: Boolean(raised || target),
     };
 };
 
@@ -131,12 +111,6 @@ const all_modules = {
         // Keep website gallery placement consistent with dp-admin latest-first ordering.
         let output = await model.find().sort({ sortOrder: -1, createdAt: -1, _id: -1 }).lean();
         return output;
-    },
-
-    causes: async function (req, res) {
-        const model = Causes;
-        const output = await model.find().lean();
-        return output.map(normalizeCause);
     },
 
     futureThreeEvents: async function (req, res) {
@@ -286,42 +260,6 @@ const all_modules = {
         // If no previous document is found, fetch the last document (wrap around)
         if (!prevDocument) {
             prevDocument = await model.findOne({visibility: "page"}).sort({ _id: -1 }).lean();
-        };
-
-        // Return the current, next, and previous documents
-        return {
-            current: currentDocument,
-            next: nextDocument,
-            prev: prevDocument
-        };
-    },
-
-    getCause: async function(req,res) {
-        const model = Causes;
-
-        // Find the current document based on the slug
-        let currentDocument = await model.findOne({ slug: req.params.slug }).lean();
-
-        if (!currentDocument) {
-            return res.status(404).json({ message: 'Document not found' });
-        };
-
-        currentDocument = normalizeCause(currentDocument);
-
-        // Find the next document (using _id for simplicity, assuming it's auto-incremented or timestamped)
-        let nextDocument = await model.findOne({ _id: { $gt: currentDocument._id } }).sort({ _id: 1 }).lean();
-
-        // Find the previous document
-        let prevDocument = await model.findOne({ _id: { $lt: currentDocument._id } }).sort({ _id: -1 }).lean();
-
-        // If no next document is found, fetch the first document (wrap around)
-        if (!nextDocument) {
-            nextDocument = await model.findOne().sort({ _id: 1 }).lean();
-        };
-
-        // If no previous document is found, fetch the last document (wrap around)
-        if (!prevDocument) {
-            prevDocument = await model.findOne().sort({ _id: -1 }).lean();
         };
 
         // Return the current, next, and previous documents

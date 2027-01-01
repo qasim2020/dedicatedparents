@@ -1,5 +1,4 @@
 import Blogs from '../models/blogs.js';
-import Causes from '../models/causes.js';
 import Events from '../models/events.js';
 import Team from '../models/team.js';
 import { toPlainText } from './shareText.js';
@@ -41,12 +40,12 @@ export const buildSitemap = (baseUrl, entries) => [
     '</urlset>',
 ].join('\n');
 
-const LISTS = ['/', '/events', '/team', '/causes', '/blogs', '/pages', '/contact-us'];
+const LISTS = ['/', '/events', '/team', '/blogs', '/pages', '/contact-us'];
 
 export const sitemapEntries = async () => {
     const find = (model, filter = {}) => model.find(filter, { slug: 1, visibility: 1, updatedAt: 1 }).lean();
-    const [posts, events, causes, team] = await Promise.all([
-        find(Blogs, { visibility: { $in: ['blog', 'page'] } }), find(Events), find(Causes), find(Team),
+    const [posts, events, team] = await Promise.all([
+        find(Blogs, { visibility: { $in: ['blog', 'page'] } }), find(Events), find(Team),
     ]);
     const toEntries = (docs, folder) => docs.filter((doc) => doc.slug).map((doc) => ({
         path: `/${folder || doc.visibility}/${encodeURIComponent(doc.slug)}`,
@@ -54,6 +53,6 @@ export const sitemapEntries = async () => {
     }));
     return [
         ...LISTS.map((path) => ({ path })),
-        ...toEntries(posts), ...toEntries(events, 'event'), ...toEntries(causes, 'cause'), ...toEntries(team, 'team-member'),
+        ...toEntries(posts), ...toEntries(events, 'event'), ...toEntries(team, 'team-member'),
     ];
 };

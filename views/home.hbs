@@ -147,47 +147,6 @@
                             <!-- /.row -->
                         </div>
                         <!-- /.services -->
-                        <div class="last-causes box-content">
-                            <div class="row">
-                                <div class="col-md-12">
-                                    <h4 class="widget-title"><span>Last Cause List</span></h4>
-                                </div>
-                                <!-- /.col-md-12 -->
-                            </div>
-                            <!-- /.row -->
-                            <div class="row">
-                                {{#each causes}}
-                                <div class="col-md-3 col-sm-6 cause-grid">
-                                    {{#if this.bannerImg}}
-                                    <div class="cause-thumb">
-                                        <!-- <img src="http://placehold.it/255x200" alt=""> -->
-                                        <img src="{{cloudinaryTransformation this.bannerImg 200 255}}" alt="">
-                                        {{#if this.hasProgress}}
-                                        <div class="cause-hover">
-                                            <div class="cause-holder clearfix">
-                                                <div class="progress">
-                                                    <div class="progress-bar" role="progressbar" aria-valuenow="{{this.percent}}" aria-valuemin="0" aria-valuemax="100" style="width: {{this.percent}}%;"></div>
-                                                </div>
-                                                <span class="raised pull-left">{{this.raised}}</span>
-                                                <span class="goal pull-right">{{this.target}}</span>
-                                            </div>
-                                        </div>
-                                        {{/if}}
-                                    </div>
-                                    <!-- /.cause-thumb -->
-                                    {{/if}}
-                                    <div class="cause-content">
-                                        <h4 class="cause-title"><a href="/cause/{{this.slug}}">{{this.title}}</a></h4>
-                                        <p>{{this.summary}}</p>                                        
-                                    </div>
-                                    <!-- /.cause-content -->
-                                </div>
-                                {{/each}}
-
-                            </div>
-                            <!-- /.row -->
-                        </div>
-                        <!-- /.last-causes -->
                         <div class="row">
                             <div class="col-md-8">
                                 <div class="box-content">
