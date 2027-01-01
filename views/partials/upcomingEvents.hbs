@@ -1,12 +1,12 @@
-{{#if futureEvents}}
+{{#each (eventGroups futureEvents)}}
 <div class="box-content">
-        <h4 class="widget-title"><span>Upcoming events</span></h4>
+        <h4 class="widget-title"><span>{{this.heading}}</span></h4>
         <div class="events-sidebar">
                 <ul>
-                    {{#each futureEvents}}
+                    {{#each this.events}}
                         <li class="event-item">
                                 <div class="event-thumb">
-                                    <img src="{{cloudinaryTransformation this.bannerImg 160 160}}" width="160" height="160" alt="">
+                                    <img src="{{cloudinaryTransformation this.bannerImg 160 160 "fill"}}" width="160" height="160" alt="">
                                 </div>
                                 <div class="event-content">
                                     <h5 class="event-title"><a href="/event/{{this.slug}}">{{this.title}}</a></h5>
@@ -17,4 +17,4 @@
                 </ul>
         </div> <!-- /.events-sidebar -->
 </div> <!-- /.box-content -->
-{{/if}}
+{{/each}}

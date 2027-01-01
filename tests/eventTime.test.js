@@ -1,4 +1,4 @@
-import { hasEventEnded, formatEventDate, formatEventTime } from '../modules/eventTime.js';
+import { hasEventEnded, formatEventDate, formatEventTime, groupCurrentEvents } from '../modules/eventTime.js';
 
 const now = new Date(2026, 11, 27, 18, 0);
 
@@ -53,5 +53,23 @@ describe('formatEventTime', () => {
 
   it('keeps it for an evening that ends after midnight', () => {
     expect(time('2026-12-31T20:00', '2027-01-01T01:00')).toBe('20:00 \u2013 01:00');
+  });
+});
+
+describe('groupCurrentEvents', () => {
+  const started = { eventDate: new Date(2026, 11, 20), eventEndDate: new Date(2026, 11, 30) };
+  const later = { eventDate: new Date(2026, 11, 27, 18, 1) };
+
+  it('separates events in progress from events to come', () => {
+    expect(groupCurrentEvents([started, later], now)).toEqual([
+      { heading: 'Ongoing Events', events: [started] },
+      { heading: 'Upcoming Events', events: [later] },
+    ]);
+  });
+
+  it('leaves out empty groups', () => {
+    expect(groupCurrentEvents([later], now).map((group) => group.heading)).toEqual(['Upcoming Events']);
+    expect(groupCurrentEvents([], now)).toEqual([]);
+    expect(groupCurrentEvents(undefined, now)).toEqual([]);
   });
 });

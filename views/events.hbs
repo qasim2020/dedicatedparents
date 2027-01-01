@@ -13,11 +13,11 @@
 		<div class="container">
 			<div class="row">
 				<div class="col-md-8">
+					{{#each (eventGroups futureEvents)}}
 					<div class="page-header no-border">
-						<h2 class="page-title">Our Upcoming Events</h2>
+						<h2 class="page-title">Our {{this.heading}}</h2>
 					</div>
-					{{#if futureEvents}}
-					{{#each futureEvents}}
+					{{#each this.events}}
 					<div class="event-list">
 						<div class="event-thumb">
                             <img src="{{cloudinaryTransformation  this.bannerImg 800 600 "fill"}}" alt="">
@@ -38,8 +38,11 @@
 					</div> <!-- /.event-list -->
 					{{/each}}
 					{{else}}
+					<div class="page-header no-border">
+						<h2 class="page-title">Our Upcoming Events</h2>
+					</div>
 					<h2 class="no-events-planned">No events planned yet.</h2>
-					{{/if}}
+					{{/each}}
 					<div class="page-header no-border" id="past-events">
 						<h2 class="page-title">Our Past Events</h2>
 					</div>

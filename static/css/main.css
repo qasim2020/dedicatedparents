@@ -1990,29 +1990,36 @@ ul.post-gallery li:hover img {
 }
 
 .events-sidebar ul li.event-item {
-  overflow: hidden;
+  display: flex;
+  align-items: center;
   border-bottom: 1px solid #dddddd;
   padding-bottom: 20px;
   margin-bottom: 20px;
 }
 .events-sidebar ul li.event-item:last-child {
   border-bottom: 0;
-  margin-bottom: 20px;
+  margin-bottom: 0;
   padding-bottom: 0;
 }
 .events-sidebar ul li.event-item .event-thumb {
   overflow: hidden;
+  flex: none;
   width: 80px;
   height: 80px;
-  float: left;
   margin-right: 15px;
 }
+.events-sidebar ul li.event-item .event-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .events-sidebar ul li.event-item .event-content {
-  overflow: hidden;
+  min-width: 0;
 }
 .events-sidebar ul li.event-item .event-content h5 {
-  margin: 0 0 10px 0;
+  margin: 0 0 5px 0;
   font-size: 14px;
+  line-height: 20px;
 }
 .events-sidebar ul li.event-item .event-content h5 a {
   color: #232323;

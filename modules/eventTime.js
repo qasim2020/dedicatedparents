@@ -54,3 +54,14 @@ export const hasEventEnded = (event, now = new Date()) => {
     const end = getEventEnd(event);
     return Boolean(end) && end < now;
 };
+
+// Splits events that are not over into the ones in progress and the ones still to come.
+// A group without events is left out.
+export const groupCurrentEvents = (events, now = new Date()) => {
+    const hasStarted = (event) => parseEventDate(event) <= now;
+    const list = events || [];
+    return [
+        { heading: 'Ongoing Events', events: list.filter(hasStarted) },
+        { heading: 'Upcoming Events', events: list.filter((event) => !hasStarted(event)) },
+    ].filter((group) => group.events.length);
+};

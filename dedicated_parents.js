@@ -53,6 +53,7 @@ import postComment from './modules/postComment.js';
 import createTicket from './modules/createTicket.js';
 import { SHARE_IMAGE } from './modules/siteImages.js';
 import shareText from './modules/shareText.js';
+import { groupCurrentEvents } from './modules/eventTime.js';
 import { articleData, buildSitemap, sitemapEntries, withoutRepeatedTitle } from './modules/seo.js';
 
 import sendErrorToTelegram from './modules/bot.js';
@@ -216,10 +217,12 @@ hbs.registerHelper('cloudinaryEvent', (url) => {
 });
 
 hbs.registerHelper('eq', (a, b) => a === b);
+hbs.registerHelper('currentYear', () => new Date().getFullYear());
 
 // Joins the given texts into one plain description for search results and share previews.
 hbs.registerHelper('firstOf', (...args) => args.slice(0, -1).find(Boolean) || '');
 hbs.registerHelper('shareText', (...args) => shareText(args.slice(0, -1)));
+hbs.registerHelper('eventGroups', (events) => groupCurrentEvents(events));
 
 app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
